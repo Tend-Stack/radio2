@@ -186,14 +186,7 @@ func ValidateManifest(m *Manifest, opt Options) Report {
 			}
 		}
 	}
-	checkBroadcast(&rep, m)
-	if m.Broadcast != nil {
-		for i, t := range m.Broadcast.Transmissions {
-			if t.Coverage != nil && t.Coverage.URL != "" {
-				checkURL(fmt.Sprintf("/broadcast/transmissions/%d/coverage/url", i), t.Coverage.URL, false)
-			}
-		}
-	}
+	checkIDs(&rep, m)
 	if m.Schedule != nil {
 		if m.Schedule.JSON == "" && m.Schedule.ICal == "" {
 			rep.errorf("/schedule", "schedule-source", "needs schedule.json or schedule.ical (section 6)")

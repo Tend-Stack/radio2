@@ -10,9 +10,9 @@ It sits next to what radio already uses. ICY metadata and Icecast or SHOUTcast s
 
 | Path | What it is |
 | --- | --- |
-| [`SPECIFICATION.md`](SPECIFICATION.md) | The specification, version 0.2.3-draft. |
+| [`SPECIFICATION.md`](SPECIFICATION.md) | The specification, version 0.2.4-draft. |
 | [`schema/`](schema/) | JSON Schemas (2020-12) for the manifest, live events and the schedule document. |
-| [`examples/`](examples/) | Manifests (minimal; FM + HD + web; DAB+ only; internet only), a schedule and one file per event type. All validate against the schemas. |
+| [`examples/`](examples/) | Manifests (minimal; FM + HD + web; DAB+ only; internet only), a schedule and one file per event type. All validate against the schemas; their guids are for documentation only. |
 | [`appendix/directory-storage.md`](appendix/directory-storage.md) | One way a directory may store the manifests it reads (not part of the standard). |
 | [`CHANGES-FROM-DRAFT.md`](CHANGES-FROM-DRAFT.md) | What changed from the earlier 1.1.0 draft, and why. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`LICENSE`](LICENSE) | How to propose changes; MIT licence. |

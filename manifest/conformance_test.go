@@ -88,6 +88,11 @@ var invalid = map[string]struct{ ptr, rule string }{
 	"manifest--address-country-bad":          {"/contact/address/country", "schema"},
 	"manifest--address-empty":                {"/contact/address", "address-empty"},
 	"manifest--social-platform-bad":          {"/contact/social/0/platform", "schema"},
+	"manifest--country-uk":                   {"/country", "country"},
+	"manifest--country-eu":                   {"/country", "country"},
+	"manifest--address-country-unassigned":   {"/contact/address/country", "country"},
+	"manifest--area-country-uk":              {"/broadcast/transmissions/0/area/country", "country"},
+	"manifest--authority-country-uk":         {"/broadcast/regulatorIds/0/authority", "country"},
 	"event--heartbeat-with-id":               {"", "schema"},
 	"event--now-playing-missing-item":        {"", "schema"},
 	"event--unknown-type":                    {"/type", "schema"},
@@ -210,7 +215,13 @@ func TestVideoDefaultsWarning(t *testing.T) {
 	v["videoStreams"] = append(vs, second)
 	b, _ := json.Marshal(v)
 	rep := Validate(b, Options{})
-	if !rep.OK() || len(rep.Warnings()) != 1 || rep.Warnings()[0].Rule != "default-stream" {
+	n := 0
+	for _, w := range rep.Warnings() {
+		if w.Rule == "default-stream" {
+			n++
+		}
+	}
+	if !rep.OK() || n != 1 {
 		t.Errorf("want one default-stream warning: %v", rep.Problems)
 	}
 }
@@ -360,5 +371,61 @@ func TestContactAddressAndPlatforms(t *testing.T) {
 		if got := c.l.DisplayName(); got != c.want {
 			t.Errorf("DisplayName() = %q, want %q", got, c.want)
 		}
+	}
+}
+
+func TestExampleGUIDWarns(t *testing.T) {
+	for _, f := range []string{"manifest-minimal", "manifest-full", "manifest-dab", "manifest-web-only"} {
+		rep := Validate(read(t, "../examples/"+f+".json"), Options{})
+		found := false
+		for _, w := range rep.Warnings() {
+			found = found || (w.Rule == "example-guid" && w.Pointer == "/guid")
+		}
+		if !rep.OK() || !found {
+			t.Errorf("%s: want an example-guid warning and no error: %v", f, rep.Problems)
+		}
+	}
+	doc := strings.Replace(string(read(t, "../examples/manifest-minimal.json")), ExampleGUIDs[0], "1d4c7a2e-9b3f-4e6a-8c5d-2f1e0b9a8c7d", 1)
+	for _, p := range Validate([]byte(doc), Options{}).Problems {
+		if p.Rule == "example-guid" {
+			t.Error("a fresh guid must not warn")
+		}
+	}
+}
+
+func TestCountries(t *testing.T) {
+	if len(countries) != 249 {
+		t.Fatalf("%d country codes, want 249", len(countries))
+	}
+	for _, c := range []string{"GB", "US", "DO", "AQ", "SS", "BQ"} {
+		if !IsCountry(c) {
+			t.Errorf("%s should be a country", c)
+		}
+	}
+	for _, c := range []string{"UK", "EU", "EL", "XK", "ZZ", "gb", "AN"} {
+		if IsCountry(c) {
+			t.Errorf("%s should not be a country", c)
+		}
+	}
+	var rep Report
+	checkCountry(&rep, "/country", "UK")
+	if len(rep.Problems) != 1 || !strings.Contains(rep.Problems[0].Message, `"GB"`) {
+		t.Errorf("UK needs a hint to GB: %v", rep.Problems)
+	}
+	rep = Report{}
+	for _, a := range []string{"us.fcc", "int.itu", "gb.ofcom"} {
+		checkAuthority(&rep, "/a", a)
+	}
+	checkAuthority(&rep, "/b", "eu.bereg")
+	if len(rep.Problems) != 1 || rep.Problems[0].Pointer != "/b" {
+		t.Errorf("authorities: %v", rep.Problems)
+	}
+}
+
+// TestProblemsReportedOnce guards against a rule running twice.
+func TestProblemsReportedOnce(t *testing.T) {
+	rep := Validate(read(t, "../testdata/invalid/manifest--carries-unknown-id.json"), Options{})
+	if len(rep.Errors()) != 1 {
+		t.Errorf("want exactly one error: %v", rep.Errors())
 	}
 }

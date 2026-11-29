@@ -1,5 +1,10 @@
 # Changes from the 1.1.0 draft
 
+## v0.2.4-draft
+
+- **Taken guids (4.1, 4.4):** publishers must create their own `guid` and never copy one; the examples' guids are listed as documentation-only and validators may warn on them (the reference validator does); a directory refusing a guid held by another station should say so plainly, with the API error code `guid_taken`; an informative note explains why random collisions are not a concern and why the guid is not a secret.
+- **Real country codes (2.1):** every country code, including the country part of a regulator authority, must be an assigned ISO 3166-1 alpha-2 code; `UK` and `EU` fail, with a hint to `GB`.
+
 ## v0.2.3-draft
 
 - **Postal address (7):** `contact.address` with `label`, `street`, `locality`, `region`, `postalCode` and `country`, opt-in like every contact member, needing at least one of street, locality or country; for display and contact only, never for ranking or verification.

@@ -1,6 +1,6 @@
 # Radio 2.0 Station Manifest
 
-- **Version:** 0.2.3-draft. Manifests still declare `"specVersion": "0.2"`; draft revisions of 0.2 change no wire format.
+- **Version:** 0.2.4-draft. Manifests still declare `"specVersion": "0.2"`; draft revisions of 0.2 change no wire format.
 - **Status:** working draft, open for comment; not stable.
 - **Licence:** MIT.
 - **Name:** Radio 2.0. Home: <https://radio2.org>.
@@ -24,6 +24,7 @@ ICY metadata and the Icecast and SHOUTcast protocols stay as they are. The manif
 - Times are [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) strings. URLs in a manifest are absolute.
 - **Validators are strict, consumers are lenient.** The schemas allow no members beyond those defined here (in a manifest, except inside `extensions`). A validator checking a document against this version MUST report any other member as an error, so publishers find typos. A consumer reading documents to use them MUST ignore members it does not know, so a document of a later minor version still works for it. The same split applies to events and schedule documents.
 - Text fields are plain text. Consumers MUST NOT interpret them as HTML.
+- Every country code (`country`, `area.country`, `address.country`, and the country part of a regulator `authority`) MUST be an officially assigned ISO 3166-1 alpha-2 code. Reserved codes are not: `UK` is written `GB`, and `EU` and other regional codes are not countries (a regional or international regulator uses `int`). Validators check codes against the ISO list.
 
 ### 2.2 Root members
 
@@ -142,6 +143,10 @@ Discovery does not confer trust: whatever way a manifest is found, the consumer 
 ### 4.1 `guid`
 The `guid` is a UUID ([RFC 9562](https://www.rfc-editor.org/rfc/rfc9562)) created once, when the station first publishes, and never changed: not when the station renames itself, changes hosts, streams or software. A random (version 4) or name-based (version 5) UUID MAY be used. A station that moves to new software MUST carry its `guid` over.
 
+A publisher MUST create a new `guid` for each station and MUST NOT copy one from an example or from another station. The `guid`s in this document and its `examples/` are for documentation only: `9b2f6c1e-4d3a-5b8e-9f10-2a6c7d8e9f01`, `3f0c9a52-7e1b-5d24-8c6a-0b9e4f2d7a13`, `6d1e2f30-8a4b-5c6d-9e7f-1a2b3c4d5e6f` and `0e9d8c7b-6a5f-4e3d-8c2b-1a0f9e8d7c6b`. Validators MAY warn when a manifest uses one of them, and directories SHOULD NOT list a station under one.
+
+*Informative.* Two stations do not end up with the same `guid` by chance: a version 4 UUID has 122 random bits, so even a billion stations would collide with a probability of about one in ten billion billion. A shared `guid` therefore means a copy, by mistake or on purpose. The `guid` is not a secret and gives no control over a listing: anyone can read it in a published manifest, and a directory accepts a manifest only under the verification and move rules of sections 4.3 and 4.4, which rest on the homepage origin.
+
 ### 4.2 `manifestUrl`
 A publisher MAY serve the same manifest at several addresses, but `manifestUrl` names one. A consumer that fetched the manifest from another address MUST fetch `manifestUrl` and use that copy; if the two differ in `guid`, it MUST discard both. The fetched address is the final one after redirects.
 
@@ -162,6 +167,8 @@ A directory keeps, per `guid`, the verified `manifestUrl` and `homepage` origin 
 - **New homepage origin,** accepted when either (a) the old `manifestUrl` answers 301 or 308 to the new one, or (b) the manifest now served at the old `manifestUrl` names the new one as its `manifestUrl`.
 - **Otherwise,** when `locked` is `false` in the last accepted manifest, a directory MAY accept the new address after the old one has answered 404 or 410 for at least 30 days. When `locked` is `true`, it MUST NOT accept the new address without review by a person.
 - An unverified manifest MUST NOT change any stored record.
+
+When a directory refuses a verified manifest because its `guid` already belongs to another station (a different homepage origin and no move proof under the rules above), it SHOULD tell the submitter plainly that the `guid` is taken by another station and that each station must create its own. An API that takes submissions SHOULD answer with the error code `guid_taken`. It MUST NOT reveal anything about the other station beyond what that station's own manifest publishes.
 
 A manifest that is temporarily unavailable SHOULD be answered with 503 and `Retry-After`. Consumers MUST NOT treat 503 or a network failure as removal; 404 and 410 mean the station no longer publishes at that address.
 
