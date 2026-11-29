@@ -24,9 +24,19 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # Alternative, for when the full site is ready: the owner uncomments the
+      # steps below, removes the coming-soon upload, and sets `path: public`.
+      # (public/ has no CNAME; copy coming-soon/CNAME into it, as shown.)
+      # - uses: actions/setup-go@v5
+      #   with:
+      #     go-version-file: go.mod
+      # - run: git clone --depth 1 https://github.com/Tend-Stack/radio2.git ../spec
+      # - run: go test ./...
+      # - run: go run ./cmd/build -spec ../spec -out public
+      # - run: cp coming-soon/CNAME coming-soon/.nojekyll public/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: coming-soon
+          path: coming-soon # owner switches to `public` when the site is ready
       - id: deployment
         uses: actions/deploy-pages@v4
