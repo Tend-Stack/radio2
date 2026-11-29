@@ -2,6 +2,8 @@
 
 ## v0.2.1-draft
 
+- **Streams of one programme (2.4):** all streams in a manifest carry the same programme in different formats or bitrates; a sister channel is a separate station. Publishers order streams by preference and consumers take the first they can play that suits their connection.
+- **Sister channels (11):** listed as an open issue for the next draft.
 - **Name and home:** "Radio 2.0" is the name of the standard (no longer a working name); radio2.org is live and serves the schemas at their `$id` addresses.
 - **Header block of the specification as a list:** the version, status, licence and name lines ran together into one paragraph.
 - **Validators strict, consumers lenient (2.1):** says outright that unknown members are an error to a validator and ignored by a consumer, for manifests, events and schedules.

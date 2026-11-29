@@ -70,6 +70,10 @@ ICY metadata and the Icecast and SHOUTcast protocols stay as they are. The manif
 
 Exactly one stream SHOULD set `default: true`. A consumer that finds none MUST treat the first stream as the default; one that finds several MUST keep the first and ignore the others' flag. A consumer SHOULD try the next stream that it can play when the default fails.
 
+All streams in one manifest carry the same programme: the same audio in different formats, bitrates or transports, for example Opus at 64 kbit/s, AAC at 96 kbit/s, MP3 at 128 kbit/s and an HLS playlist (which may itself hold several bitrates and counts as one stream). A different programme, such as a sister channel, is a different station with its own manifest and `guid`.
+
+Publishers SHOULD list streams in their order of preference. A consumer SHOULD open the default stream when it can play it. Otherwise, or when it chooses for its own needs (bandwidth, battery, codec support), it SHOULD take the first stream in list order whose `mimeType` it can decode and whose `bitrate` suits its connection.
+
 ### 2.5 Normalisation
 A consumer that keeps or passes on a manifest SHOULD store it normalised, so every reader sees the same values: set `default` on exactly one stream and on exactly one video stream by the rule above, and write `events.pollInterval` as `15` when it is absent. Normalisation changes nothing else.
 
@@ -204,6 +208,7 @@ Payments go from the listener's wallet straight to each recipient. This standard
 - Combining an artist's own value block (for example a Podcasting 2.0 music feed) with a station's splits during a song.
 - Delivery and synchronisation rules for visual radio.
 - An embedding of the manifest in RSS for podcast feeds.
+- Linking sister channels of one broadcaster (for example a `related` list of other stations' `guid` and `manifestUrl`), so players can offer them together.
 
 ## 12. Conformance checklist
 
