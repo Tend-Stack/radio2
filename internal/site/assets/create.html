@@ -130,21 +130,50 @@
 </details>
 
 <details class="card" open>
+<summary><h2>Social media and links <span class="opt">optional</span></h2></summary>
+<fieldset><legend class="sr-only">Social media and links</legend>
+<p class="section-lead">Your profiles and pages. They are public anyway, so there is nothing to opt in to.</p>
+<ul id="social" class="rows" aria-label="Social media and links"></ul>
+<p id="social-empty" class="empty" hidden>No links yet. Add your Instagram, Facebook, YouTube or any page you want listeners to find.</p>
+<p class="actions"><button type="button" id="btn-add-social" class="btn">Add a link</button></p>
+</fieldset>
+</details>
+
+<details class="card" open>
 <summary><h2>Contact <span class="opt">optional</span></h2></summary>
 <fieldset><legend class="sr-only">Contact</legend>
 <p class="section-lead">Public contact details are opt-in. Nothing here is published unless you tick the box.</p>
 <div class="check"><input id="f-contact-on" type="checkbox"><label for="f-contact-on">Include contact details in the public manifest</label></div>
 <div id="contact-fields" class="indent" hidden>
-<p class="help">Anyone, including bots, can read a published manifest. Use an address you are happy to make public.</p>
+<p class="help">Anyone, including bots, can read a published manifest. Use details you are happy to make public.</p>
+<div class="grid2">
 <div class="field"><label for="f-email">Email</label>
 <input id="f-email" type="email" data-ptr="/contact/email" placeholder="studio@dune.example.com"></div>
 <div class="field"><label for="f-phone">Phone</label>
 <input id="f-phone" type="tel" data-ptr="/contact/phone" placeholder="+1 555 0100"></div>
+</div>
+<div class="field"><label for="f-whatsapp">WhatsApp number</label>
+<input id="f-whatsapp" type="tel" data-ptr="/contact/whatsapp" placeholder="+1 555 0100" aria-describedby="f-whatsapp-help"></div>
+<p id="f-whatsapp-help" class="help">With the country code, for listeners who message you on WhatsApp.</p>
 <div class="field"><label for="f-requests">Requests page URL</label>
 <input id="f-requests" type="url" inputmode="url" data-ptr="/contact/requestsUrl" placeholder="https://dune.example.com/request"></div>
-<h3 class="sub">Social links</h3>
-<ul id="social" class="rows" aria-label="Social links"></ul>
-<p class="actions"><button type="button" id="btn-add-social" class="btn">Add a link</button></p>
+<h3 class="sub">Postal address</h3>
+<p class="help">For your studio or office. Leave it out if you would rather not publish one. Give at least a street, a city or a country.</p>
+<div class="field"><label for="f-addr-label">Label</label>
+<input id="f-addr-label" type="text" data-ptr="/contact/address/label" maxlength="120" placeholder="Studio"></div>
+<div class="field"><label for="f-addr-street">Street</label>
+<textarea id="f-addr-street" rows="2" data-ptr="/contact/address/street" placeholder="12 Harbor Street&#10;Suite 4"></textarea></div>
+<div class="grid2">
+<div class="field"><label for="f-addr-locality">City</label>
+<input id="f-addr-locality" type="text" data-ptr="/contact/address/locality" placeholder="Fairport Harbor"></div>
+<div class="field"><label for="f-addr-region">Region or state</label>
+<input id="f-addr-region" type="text" data-ptr="/contact/address/region" placeholder="OH"></div>
+<div class="field"><label for="f-addr-postal">Postal code</label>
+<input id="f-addr-postal" type="text" data-ptr="/contact/address/postalCode" placeholder="44077" autocapitalize="characters"></div>
+<div class="field"><label for="f-addr-country">Country</label>
+<input id="f-addr-country" type="text" list="dl-country" data-ptr="/contact/address/country" maxlength="2" placeholder="US" autocapitalize="characters" spellcheck="false"></div>
+</div>
+<p id="address-err" class="err" hidden></p>
 </div>
 </fieldset>
 </details>
@@ -261,11 +290,23 @@
 
 <template id="tpl-social">
 <li class="row" data-row="social"><fieldset><legend>Link <span class="n"></span></legend>
-<div class="grid2">
-<div class="field"><label for="l-label-@">Label</label><input id="l-label-@" type="text" data-sub="label" maxlength="80" placeholder="Fediverse"></div>
-<div class="field"><label for="l-url-@">Address</label><input id="l-url-@" type="url" inputmode="url" data-sub="url" placeholder="https://social.example.net/@dunefm"></div>
+<div class="field"><label for="l-plat-@">Platform</label>
+<select id="l-plat-@" data-sub="platform" data-role="platform">
+<option value="">Choose a platform</option>
+<option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="x">X (Twitter)</option><option value="threads">Threads</option>
+<option value="tiktok">TikTok</option><option value="youtube">YouTube</option><option value="bluesky">Bluesky</option><option value="mastodon">Mastodon</option>
+<option value="linkedin">LinkedIn</option><option value="snapchat">Snapchat</option><option value="telegram">Telegram</option><option value="whatsapp_channel">WhatsApp channel</option>
+<option value="discord">Discord</option><option value="twitch">Twitch</option><option value="spotify">Spotify</option><option value="apple_podcasts">Apple Podcasts</option>
+<option value="soundcloud">SoundCloud</option><option value="mixcloud">Mixcloud</option><option value="website">Website</option><option value="other">Other</option>
+</select></div>
+<div class="field"><label for="l-url-@">Address <span class="req">required</span></label><input id="l-url-@" type="url" inputmode="url" data-sub="url" data-role="social-url" placeholder="https://instagram.com/yourstation"></div>
+<div class="field"><label for="l-label-@">Label</label><input id="l-label-@" type="text" data-sub="label" maxlength="80" placeholder="Optional, for example Our Instagram" aria-describedby="l-help-@"></div>
+<p id="l-help-@" class="help">Paste a link and the platform is filled in for you when we recognise it.</p>
+<div class="row-tools" role="group" aria-label="Arrange this link">
+<button type="button" class="btn small" data-act="up">Move up</button>
+<button type="button" class="btn small" data-act="down">Move down</button>
+<button type="button" class="btn small danger" data-act="remove">Remove</button>
 </div>
-<div class="row-tools"><button type="button" class="btn small danger" data-act="remove">Remove</button></div>
 </fieldset></li>
 </template>
 

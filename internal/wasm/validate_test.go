@@ -99,3 +99,25 @@ func TestOnAirFixturesPointAtTheField(t *testing.T) {
 		}
 	}
 }
+
+func TestContactFixtures(t *testing.T) {
+	want := map[string]string{
+		"manifest--address-empty.json":       "/contact/address",
+		"manifest--social-platform-bad.json": "/contact/social/0/platform",
+	}
+	for name, ptr := range want {
+		data, err := os.ReadFile(filepath.Join(specDir, "testdata/invalid", name))
+		if err != nil {
+			t.Skipf("%s: %v", name, err)
+		}
+		res := Validate(string(data))
+		if res.OK || res.Errors[0].Pointer != ptr {
+			t.Errorf("%s: want first error at %s, got %+v", name, ptr, res.Errors)
+		}
+	}
+	// A full contact block with address and platforms is accepted.
+	doc := `{"specVersion":"0.2","guid":"3f0c9a52-7e1b-5d24-8c6a-0b9e4f2d7a13","manifestUrl":"https://a.example/.well-known/radio-manifest.json","name":"A","homepage":"https://a.example/","language":"en","streams":[{"id":"a","url":"https://a.example/s","mimeType":"audio/mpeg"}],"contact":{"whatsapp":"+15550100","address":{"label":"Studio","street":"1 Main St\nSuite 4","locality":"Town","region":"OH","postalCode":"44077","country":"US"},"social":[{"platform":"instagram","url":"https://instagram.com/a"},{"platform":"mastodon","label":"Fedi","url":"https://social.example/@a"}]}}`
+	if res := Validate(doc); !res.OK {
+		t.Errorf("full contact block rejected: %+v", res.Errors)
+	}
+}
