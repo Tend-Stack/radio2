@@ -1,9 +1,9 @@
 # Radio 2.0 Station Manifest
 
-**Version:** 0.2.0-draft (manifests declare `"specVersion": "0.2"`)
-**Status:** working draft, open for comment; not stable
-**Licence:** MIT
-**Working name:** "Radio 2.0". The public name is not chosen yet.
+- **Version:** 0.2.1-draft. Manifests still declare `"specVersion": "0.2"`; draft revisions of 0.2 change no wire format.
+- **Status:** working draft, open for comment; not stable.
+- **Licence:** MIT.
+- **Working name:** "Radio 2.0". The public name is not chosen yet.
 
 The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when, and only when, they appear in all capitals.
 
@@ -22,7 +22,7 @@ ICY metadata and the Icecast and SHOUTcast protocols stay as they are. The manif
 - A manifest MUST be a single JSON object ([RFC 8259](https://www.rfc-editor.org/rfc/rfc8259)) in UTF-8, valid against [`schema/manifest.schema.json`](schema/manifest.schema.json) (JSON Schema 2020-12), and no larger than 256 KiB.
 - Publishers SHOULD serve it as `application/radio-manifest+json`; consumers MUST also accept `application/json`. (The media type is not registered yet; see section 11.)
 - Times are [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) strings. URLs in a manifest are absolute.
-- The schema allows no members beyond those defined here, except inside `extensions`. A consumer MUST ignore members it does not know, so a manifest of a later minor version still works for it.
+- **Validators are strict, consumers are lenient.** The schemas allow no members beyond those defined here (in a manifest, except inside `extensions`). A validator checking a document against this version MUST report any other member as an error, so publishers find typos. A consumer reading documents to use them MUST ignore members it does not know, so a document of a later minor version still works for it. The same split applies to events and schedule documents.
 - Text fields are plain text. Consumers MUST NOT interpret them as HTML.
 
 ### 2.2 Root members
@@ -70,6 +70,9 @@ ICY metadata and the Icecast and SHOUTcast protocols stay as they are. The manif
 
 Exactly one stream SHOULD set `default: true`. A consumer that finds none MUST treat the first stream as the default; one that finds several MUST keep the first and ignore the others' flag. A consumer SHOULD try the next stream that it can play when the default fails.
 
+### 2.5 Normalisation
+A consumer that keeps or passes on a manifest SHOULD store it normalised, so every reader sees the same values: set `default` on exactly one stream and on exactly one video stream by the rule above, and write `events.pollInterval` as `15` when it is absent. Normalisation changes nothing else.
+
 ## 3. Discovery
 
 A publisher MUST offer at least one of the following and SHOULD offer all that its hosting allows.
@@ -81,7 +84,9 @@ A publisher MUST offer at least one of the following and SHOULD offer all that i
    `Link: <manifestUrl>; rel="radio-manifest"; type="application/radio-manifest+json"`
    This reaches players that only know a stream URL, including streams already listed in old directories. A relative reference resolves against the stream URL ([RFC 8288](https://www.rfc-editor.org/rfc/rfc8288)).
 
-A consumer that has a stream URL SHOULD look for the `Link` header first; when there is none and the stream sends an `icy-url` header with an `http` or `https` URL, it MAY take that URL as a homepage. A consumer that has a homepage SHOULD read the HTML link and then try the well-known address. When the two disagree, the HTML link of the homepage wins.
+A consumer that has a stream URL SHOULD look for the `Link` header first. It SHOULD send `HEAD` first; when that fails or carries no `Link`, it SHOULD send one `GET` with `Range: bytes=0-0` and `Icy-Metadata: 0`, read only the response headers and close the connection (live streams often ignore `Range`). A publisher MUST send the `Link` header on both. When there is none and the stream sends an `icy-url` header with an `http` or `https` URL, the consumer MAY take that URL as a homepage.
+
+A consumer that has a homepage SHOULD read the HTML link and then try the well-known address. When the two disagree, the HTML link of the homepage wins. When the linked manifest cannot be used (a network failure, a status other than 200, or a document that does not parse), the consumer SHOULD try the well-known address next; it MUST NOT do so after a refusal under section 10.2 or a `guid` mismatch under section 4.2, which end discovery.
 
 Discovery does not confer trust: whatever way a manifest is found, the consumer applies section 4.
 
@@ -91,12 +96,16 @@ Discovery does not confer trust: whatever way a manifest is found, the consumer 
 The `guid` is a UUID ([RFC 9562](https://www.rfc-editor.org/rfc/rfc9562)) created once, when the station first publishes, and never changed: not when the station renames itself, changes hosts, streams or software. A random (version 4) or name-based (version 5) UUID MAY be used. A station that moves to new software MUST carry its `guid` over.
 
 ### 4.2 `manifestUrl`
-A publisher MAY serve the same manifest at several addresses, but `manifestUrl` names one. A consumer that fetched the manifest from another address MUST fetch `manifestUrl` and use that copy; if the two differ in `guid`, it MUST discard both.
+A publisher MAY serve the same manifest at several addresses, but `manifestUrl` names one. A consumer that fetched the manifest from another address MUST fetch `manifestUrl` and use that copy; if the two differ in `guid`, it MUST discard both. The fetched address is the final one after redirects.
+
+Wherever this document compares two URLs (here, in section 4.3 and in section 4.4), they are equal when, after parsing ([RFC 3986](https://www.rfc-editor.org/rfc/rfc3986)), the scheme and host match without regard to case, the ports match (a missing port equals the scheme's default, 443 or 80), the paths match exactly (an empty path equals `/`; case and percent-encoding are not normalised), and the queries match exactly. Fragments are ignored.
 
 ### 4.3 Verification
 A manifest is **verified** when both hold:
 - its `manifestUrl` is `/.well-known/radio-manifest.json` on the origin of its `homepage`, or the `homepage` document's HTML link (section 3, item 2) names exactly its `manifestUrl`; and
 - in production (section 10), `homepage` and `manifestUrl` use `https`.
+
+A development-tier manifest (section 10.2) is never verified. A consumer MAY still apply the first condition to it and report that it passed, so publishers can test their setup before going public.
 
 The origin is the unit of trust: whoever controls the homepage's origin controls the station's manifest. Directories SHOULD show unverified manifests as unverified, or not list them. A publisher hosting many stations on one origin MUST NOT serve the well-known address for more than one of them.
 
@@ -153,7 +162,7 @@ A reconnecting consumer sends the last `id` it received in `Last-Event-ID`. The 
 ## 6. Schedule
 
 `schedule.timeZone` (an IANA zone name) is REQUIRED when `schedule` is present, with at least one of:
-- `schedule.json`: a document valid against [`schema/schedule.schema.json`](schema/schedule.schema.json): `timeZone` and `items`, earliest first, each with `title`, `startsAt`, `endsAt` and OPTIONAL `id`, `description`, `presenters`, `live`, `url`, `artwork`. It SHOULD cover at least the next 7 days. Like events, it lists programmes, never individual songs.
+- `schedule.json`: a document valid against [`schema/schedule.schema.json`](schema/schedule.schema.json): `timeZone` and `items`, earliest first, each with `title`, `startsAt`, `endsAt` and OPTIONAL `id`, `description`, `presenters`, `live`, `url`, `artwork`. It SHOULD cover at least the next 7 days. Like events, it lists programmes, never individual songs. Each item MUST end after it starts, and items MUST be listed by `startsAt`, earliest first. Gaps are allowed and mean that nothing is announced for that time. Items SHOULD NOT overlap; where they do, the item that starts later takes precedence for the overlapping time.
 - `schedule.ical`: an iCalendar feed ([RFC 5545](https://www.rfc-editor.org/rfc/rfc5545)).
 
 ## 7. Contact
@@ -176,7 +185,7 @@ Payments go from the listener's wallet straight to each recipient. This standard
 
 ## 9. Visual radio (optional, delivery deferred)
 
-`videoStreams` lists video for stations that have it: `id`, `url`, `mimeType`, `protocol` (`whep`, `ll-hls`, `hls`; REQUIRED), and OPTIONAL `kind` (`studio_camera`, `visualizer`, `screen`), `width`, `height`, `frameRate`, `syncStreamId` (the audio stream it is timed with), `typicalDelayMs`, `default`. `whep` means the WebRTC-HTTP Egress Protocol, still an IETF draft ([draft-ietf-wish-whep](https://datatracker.ietf.org/doc/draft-ietf-wish-whep/)); `ll-hls` means Low-Latency HLS as described in [draft-pantos-hls-rfc8216bis](https://datatracker.ietf.org/doc/draft-pantos-hls-rfc8216bis/). This version sets no delivery or synchronisation rules; a consumer MAY ignore `videoStreams`, and nothing else in this document depends on it.
+`videoStreams` lists video for stations that have it: `id`, `url`, `mimeType`, `protocol` (`whep`, `ll-hls`, `hls`; REQUIRED), and OPTIONAL `kind` (`studio_camera`, `visualizer`, `screen`), `width`, `height`, `frameRate`, `syncStreamId` (the audio stream it is timed with), `typicalDelayMs`, `default`. `default` follows the rule of section 2.4 among the video streams. A `syncStreamId` that names no stream in `streams` is an error for a validator; a consumer ignores it and plays the video unsynchronised. `whep` means the WebRTC-HTTP Egress Protocol, still an IETF draft ([draft-ietf-wish-whep](https://datatracker.ietf.org/doc/draft-ietf-wish-whep/)); `ll-hls` means Low-Latency HLS as described in [draft-pantos-hls-rfc8216bis](https://datatracker.ietf.org/doc/draft-pantos-hls-rfc8216bis/). This version sets no delivery or synchronisation rules; a consumer MAY ignore `videoStreams`, and nothing else in this document depends on it.
 
 ## 10. Caching and security
 
@@ -186,8 +195,8 @@ Payments go from the listener's wallet straight to each recipient. This standard
 - Public manifests, events and schedules SHOULD send `Access-Control-Allow-Origin: *`, so web players on other sites can read them.
 
 ### 10.2 Security tiers
-- **Production.** `manifestUrl`, `homepage`, `events` and `schedule` URLs MUST use `https`. Stream URLs SHOULD use `https` and MAY use `http` for older players and devices; a consumer that can use TLS SHOULD prefer an `https` stream of the same content.
-- **Development.** `http` is allowed only for `localhost`, `*.localhost`, `*.local`, `*.internal`, `*.test`, loopback addresses, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` and `fc00::/7`. A consumer MUST NOT treat a development manifest as verified for a public listing.
+- **Production.** `manifestUrl`, `homepage`, `events` and `schedule` URLs MUST use `https`. Stream URLs SHOULD use `https` and MAY use `http` for older players and devices; a consumer that can use TLS SHOULD prefer an `https` stream of the same content. No URL in a production-tier manifest, streams included, may name a development host: a validator reports one as an error, and a consumer skips the stream or link.
+- **Development.** A manifest is in the development tier when its `manifestUrl`, `homepage`, `events` or `schedule` URLs use `http` or name a development host. `http` is allowed only for `localhost`, `*.localhost`, `*.local`, `*.internal`, `*.test`, loopback addresses, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` and `fc00::/7`. A development-tier manifest is never verified (section 4.3).
 - **Fetching for others.** A directory or any server that fetches URLs taken from manifests MUST refuse development-tier addresses (and any address that resolves to one) unless it is configured for development, follow at most 5 redirects, stop after 256 KiB (64 KiB per event) and give up after 10 seconds.
 
 ## 11. Open issues for this draft
@@ -216,7 +225,8 @@ Payments go from the listener's wallet straight to each recipient. This standard
 - [ ] A value override lasts only until the next `now_playing`.
 
 **Consumer**
-- [ ] Ignores unknown members; reads `application/json` too.
+- [ ] Ignores unknown members when reading (a validator reports them); reads `application/json` too.
+- [ ] Stores manifests normalised (section 2.5).
 - [ ] Uses `manifestUrl`'s copy and applies verification before trusting a manifest.
 - [ ] Follows the move rules of section 4.4; never treats 503 as removal.
 - [ ] Shows titles at air time plus stream delay.

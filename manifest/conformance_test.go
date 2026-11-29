@@ -1,6 +1,7 @@
 package manifest
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -75,6 +76,7 @@ var invalid = map[string]struct{ ptr, rule string }{
 	"event--unknown-type":                   {"/type", "schema"},
 	"event--value-split-sum-zero":           {"/value/recipients", "split-sum"},
 	"event--isrc-malformed":                 {"/item/isrc", "schema"},
+	"manifest--stream-dev-host-production":  {"/streams/0/url", "dev-host"},
 	"schedule--end-before-start":            {"/items/0/endsAt", "schedule-order"},
 	"schedule--items-out-of-order":          {"/items/1/startsAt", "schedule-order"},
 }
@@ -160,6 +162,46 @@ func TestNormalize(t *testing.T) {
 	Normalize(m)
 	if !m.Streams[0].Default || m.Streams[1].Default {
 		t.Error("several defaults: first must win")
+	}
+}
+
+func TestNormalizeVideoDefault(t *testing.T) {
+	m, _ := Parse([]byte(`{"streams":[{"id":"a","url":"u","mimeType":"m"}],"videoStreams":[{"id":"v1","url":"u","mimeType":"m","protocol":"hls"},{"id":"v2","url":"u","mimeType":"m","protocol":"hls","default":true},{"id":"v3","url":"u","mimeType":"m","protocol":"hls","default":true}]}`))
+	Normalize(m)
+	if m.VideoStreams[0].Default || !m.VideoStreams[1].Default || m.VideoStreams[2].Default {
+		t.Errorf("several video defaults: first set must win: %+v", m.VideoStreams)
+	}
+	m.VideoStreams[1].Default = false
+	Normalize(m)
+	if !m.VideoStreams[0].Default {
+		t.Error("no video default: first must become the default")
+	}
+}
+
+func TestVideoDefaultsWarning(t *testing.T) {
+	doc := read(t, "../examples/manifest-full.json")
+	var v map[string]any
+	if err := json.Unmarshal(doc, &v); err != nil {
+		t.Fatal(err)
+	}
+	vs := v["videoStreams"].([]any)
+	second := map[string]any{}
+	for k, x := range vs[0].(map[string]any) {
+		second[k] = x
+	}
+	second["id"] = "studio2"
+	v["videoStreams"] = append(vs, second)
+	b, _ := json.Marshal(v)
+	rep := Validate(b, Options{})
+	if !rep.OK() || len(rep.Warnings()) != 1 || rep.Warnings()[0].Rule != "default-stream" {
+		t.Errorf("want one default-stream warning: %v", rep.Problems)
+	}
+}
+
+func TestProductionDevHost(t *testing.T) {
+	doc := read(t, "../testdata/invalid/manifest--stream-dev-host-production.json")
+	if rep := Validate(doc, Options{Tier: Development}); !rep.OK() {
+		t.Errorf("development tier must allow a development stream host: %v", rep.Problems)
 	}
 }
 

@@ -1,5 +1,21 @@
 # Changes from the 1.1.0 draft
 
+## v0.2.1-draft
+
+- **Header block of the specification as a list:** the version, status, licence and name lines ran together into one paragraph.
+- **Validators strict, consumers lenient (2.1):** says outright that unknown members are an error to a validator and ignored by a consumer, for manifests, events and schedules.
+- **Development-tier manifests never verified (4.3):** they may pass the origin check so publishers can test, but never count as verified.
+- **Missing `syncStreamId` target (9):** an error to a validator; a consumer plays the video unsynchronised.
+- **One default among video streams (9):** the stream rule of 2.4 now applies to `videoStreams` too.
+- **Normalisation section added (2.5):** stored manifests carry one default stream, one default video stream and an explicit `pollInterval` of 15.
+- **Discovery fallback (3):** when the HTML-linked manifest cannot be used, try the well-known address, except after a security refusal or a `guid` mismatch.
+- **URL equality defined (4.2):** case-insensitive scheme and host, default ports, exact path and query, fragment ignored, compared after redirects.
+- **No development hosts in production manifests (10.2):** any URL, streams included, naming one is a validation error, and consumers skip it; the development tier is defined by its addresses.
+- **Stream probe order (3):** `HEAD` first, then a one-byte ranged `GET` with `Icy-Metadata: 0`, headers only; publishers send `Link` on both.
+- **Schedule gaps and overlaps (6):** items must be ordered and end after they start; gaps mean nothing announced; overlaps are discouraged and the later-starting item wins.
+
+## v0.2.0-draft
+
 - **Version number reset to 0.2.0-draft:** nothing has been implemented against 1.1.0, and a 1.x number promised stability that did not exist.
 - **Working name kept, public name open:** "Radio 2" is an existing broadcaster's brand and "Radio 2.0" is generic; a distinct name is still to be chosen.
 - **JSON only (XML, YAML and TOML dropped):** four formats meant four parsers and four conformance suites for no listener benefit; an RSS embedding may come later for podcast feeds.

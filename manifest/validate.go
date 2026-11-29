@@ -121,6 +121,10 @@ func ValidateManifest(m *Manifest, opt Options) Report {
 			rep.errorf(ptr, "url", "must be an absolute http or https URL")
 			return
 		}
+		if opt.Tier == Production && IsDevelopmentHost(u.Hostname()) {
+			rep.errorf(ptr, "dev-host", "names a development host, which a production manifest must not (section 10.2)")
+			return
+		}
 		if u.Scheme == "http" && mustSecure && !(opt.Tier == Development && IsDevelopmentHost(u.Hostname())) {
 			if opt.Tier == Development {
 				rep.errorf(ptr, "https", "http is allowed only for development hosts (section 10.2)")
@@ -156,7 +160,11 @@ func ValidateManifest(m *Manifest, opt Options) Report {
 		rep.warnf("/streams", "default-stream", "%d streams set default; only the first counts (section 2.4)", defaults)
 	}
 	vids := map[string]bool{}
+	vdefaults := 0
 	for i, v := range m.VideoStreams {
+		if v.Default {
+			vdefaults++
+		}
 		p := fmt.Sprintf("/videoStreams/%d", i)
 		checkURL(p+"/url", v.URL, false)
 		if vids[v.ID] {
@@ -166,6 +174,9 @@ func ValidateManifest(m *Manifest, opt Options) Report {
 		if v.SyncStreamID != "" && !ids[v.SyncStreamID] {
 			rep.errorf(p+"/syncStreamId", "sync-stream", "no audio stream has id %q", v.SyncStreamID)
 		}
+	}
+	if vdefaults > 1 {
+		rep.warnf("/videoStreams", "default-stream", "%d video streams set default; only the first counts (sections 2.4 and 9)", vdefaults)
 	}
 	if m.Schedule != nil {
 		if m.Schedule.JSON == "" && m.Schedule.ICal == "" {
