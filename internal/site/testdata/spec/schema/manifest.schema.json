@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://radio2.org/schema/v0.2/manifest.schema.json",
+  "title": "Station manifest",
+  "description": "A station manifest.",
+  "type": "object",
+  "required": ["guid", "name"],
+  "properties": {
+    "guid": {"type": "string"},
+    "name": {"type": "string"}
+  }
+}

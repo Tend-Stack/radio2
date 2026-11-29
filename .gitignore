@@ -1,0 +1,4 @@
+public/
+.out/
+/build
+/cmd/build/build

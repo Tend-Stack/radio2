@@ -1,0 +1,20 @@
+name: build
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Check out the specification
+        run: git clone --depth 1 https://github.com/Tend-Stack/radio2.git ../spec
+        continue-on-error: true
+      - run: go vet ./...
+      - run: go test ./...
+      - run: go run ./cmd/build -spec ../spec -out public
