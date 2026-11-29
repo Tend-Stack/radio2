@@ -1,0 +1,18 @@
+{
+  "specVersion": "0.2",
+  "guid": "9B2F6C1E-4D3A-5B8E-9F10-2A6C7D8E9F01",
+  "manifestUrl": "https://radio.example.org/.well-known/radio-manifest.json",
+  "name": "Example Community Radio",
+  "homepage": "https://radio.example.org/",
+  "language": "en",
+  "streams": [
+    {
+      "id": "main",
+      "url": "https://radio.example.org/live.mp3",
+      "mimeType": "audio/mpeg",
+      "protocol": "icecast",
+      "bitrate": 128,
+      "default": true
+    }
+  ]
+}

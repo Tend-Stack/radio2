@@ -1,0 +1,212 @@
+package manifest
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func read(t testing.TB, path string) []byte {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+// TestExamples: all 12 examples of the standard pass.
+func TestExamples(t *testing.T) {
+	n := 0
+	for _, f := range []string{"manifest-minimal", "manifest-full"} {
+		n++
+		rep := Validate(read(t, "../examples/"+f+".json"), Options{})
+		if !rep.OK() {
+			t.Errorf("%s: %v", f, rep.Problems)
+		}
+		if _, err := Parse(read(t, "../examples/"+f+".json")); err != nil {
+			t.Errorf("%s: Parse: %v", f, err)
+		}
+	}
+	n++
+	if rep := ValidateSchedule(read(t, "../examples/schedule.json")); !rep.OK() {
+		t.Errorf("schedule: %v", rep.Problems)
+	}
+	evs, _ := filepath.Glob("../examples/events/*.json")
+	for _, f := range evs {
+		n++
+		b := read(t, f)
+		if rep := ValidateEvent(b); !rep.OK() {
+			t.Errorf("%s: %v", f, rep.Problems)
+		}
+		if _, err := ParseEvent(b); err != nil {
+			t.Errorf("%s: ParseEvent: %v", f, err)
+		}
+	}
+	if n != 12 {
+		t.Fatalf("expected 12 examples, found %d", n)
+	}
+}
+
+// invalid maps each testdata/invalid file to the pointer and rule it must be
+// reported at. The file name names the reason.
+var invalid = map[string]struct{ ptr, rule string }{
+	"manifest--missing-name":                {"", "schema"},
+	"manifest--spec-version-wrong":          {"/specVersion", "schema"},
+	"manifest--guid-uppercase":              {"/guid", "schema"},
+	"manifest--unknown-member":              {"", "schema"},
+	"manifest--no-streams":                  {"/streams", "schema"},
+	"manifest--duplicate-stream-ids":        {"/streams/1/id", "unique-id"},
+	"manifest--homepage-http-production":    {"/homepage", "https"},
+	"manifest--manifesturl-http-production": {"/manifestUrl", "https"},
+	"manifest--split-sum-zero":              {"/value/recipients", "split-sum"},
+	"manifest--country-lowercase":           {"/country", "schema"},
+	"manifest--name-too-long":               {"/name", "schema"},
+	"manifest--stream-protocol-unknown":     {"/streams/0/protocol", "schema"},
+	"manifest--schedule-without-source":     {"/schedule", "schedule-source"},
+	"manifest--schedule-bad-timezone":       {"/schedule/timeZone", "time-zone"},
+	"manifest--events-missing-poll":         {"/events", "schema"},
+	"manifest--video-sync-stream-missing":   {"/videoStreams/0/syncStreamId", "sync-stream"},
+	"manifest--genres-duplicate":            {"/genres", "schema"},
+	"manifest--truncated-json":              {"", "syntax"},
+	"event--heartbeat-with-id":              {"", "schema"},
+	"event--now-playing-missing-item":       {"", "schema"},
+	"event--unknown-type":                   {"/type", "schema"},
+	"event--value-split-sum-zero":           {"/value/recipients", "split-sum"},
+	"event--isrc-malformed":                 {"/item/isrc", "schema"},
+	"schedule--end-before-start":            {"/items/0/endsAt", "schedule-order"},
+	"schedule--items-out-of-order":          {"/items/1/startsAt", "schedule-order"},
+}
+
+func TestInvalid(t *testing.T) {
+	files, _ := filepath.Glob("../testdata/invalid/*.json")
+	if len(files) < 12 || len(files) != len(invalid) {
+		t.Fatalf("%d files, %d expectations", len(files), len(invalid))
+	}
+	for _, f := range files {
+		name := strings.TrimSuffix(filepath.Base(f), ".json")
+		want, ok := invalid[name]
+		if !ok {
+			t.Errorf("%s: no expectation", name)
+			continue
+		}
+		b := read(t, f)
+		var rep Report
+		switch {
+		case strings.HasPrefix(name, "manifest--"):
+			rep = Validate(b, Options{})
+		case strings.HasPrefix(name, "event--"):
+			rep = ValidateEvent(b)
+		default:
+			rep = ValidateSchedule(b)
+		}
+		if rep.OK() {
+			t.Errorf("%s: passed validation", name)
+			continue
+		}
+		found := false
+		for _, p := range rep.Errors() {
+			if p.Rule == want.rule && (want.ptr == "" || p.Pointer == want.ptr) {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("%s: want %s at %q, got %v", name, want.rule, want.ptr, rep.Problems)
+		}
+	}
+}
+
+func TestDevelopmentTier(t *testing.T) {
+	doc := []byte(`{"specVersion":"0.2","guid":"9b2f6c1e-4d3a-5b8e-9f10-2a6c7d8e9f01",
+"manifestUrl":"http://radio.localhost:8080/.well-known/radio-manifest.json","name":"Dev","homepage":"http://radio.localhost:8080/",
+"language":"en","streams":[{"id":"a","url":"http://192.168.1.5/live","mimeType":"audio/mpeg"}]}`)
+	if Validate(doc, Options{}).OK() {
+		t.Error("http manifest accepted in production")
+	}
+	if rep := Validate(doc, Options{Tier: Development}); !rep.OK() {
+		t.Errorf("development tier: %v", rep.Problems)
+	}
+	pub := []byte(strings.ReplaceAll(string(doc), "radio.localhost:8080", "radio.example.org"))
+	if rep := Validate(pub, Options{Tier: Development}); rep.OK() {
+		t.Error("http on a public host accepted in development tier")
+	}
+	m, _ := Parse(doc)
+	if m.Tier() != Development {
+		t.Error("Tier() should be Development")
+	}
+}
+
+func TestIsDevelopmentHost(t *testing.T) {
+	for h, want := range map[string]bool{
+		"localhost": true, "a.localhost": true, "x.local": true, "db.internal": true, "a.test": true,
+		"127.0.0.1": true, "10.1.2.3": true, "172.16.0.1": true, "172.32.0.1": false, "192.168.0.9": true,
+		"fd00::1": true, "[::1]": true, "8.8.8.8": false, "example.com": false, "localhost.example.com": false,
+		"::ffff:10.0.0.1": true,
+	} {
+		if got := IsDevelopmentHost(h); got != want {
+			t.Errorf("%s: got %v", h, got)
+		}
+	}
+}
+
+func TestNormalize(t *testing.T) {
+	m, _ := Parse([]byte(`{"streams":[{"id":"a","url":"u","mimeType":"m"},{"id":"b","url":"u","mimeType":"m"}],"events":{"sse":"s","poll":"p"}}`))
+	info := Normalize(m)
+	if info.DefaultStream != "a" || !m.Streams[0].Default || m.Events.PollInterval != 15 {
+		t.Errorf("%+v %+v", info, m)
+	}
+	m.Streams[0].Default, m.Streams[1].Default = true, true
+	Normalize(m)
+	if !m.Streams[0].Default || m.Streams[1].Default {
+		t.Error("several defaults: first must win")
+	}
+}
+
+func TestParseStrictness(t *testing.T) {
+	if _, err := Parse([]byte(`{"name":"x","bogus":1}`)); err == nil {
+		t.Error("strict Parse accepted an unknown member")
+	}
+	if m, err := ParseLenient([]byte(`{"name":"x","bogus":1}`)); err != nil || m.Name != "x" {
+		t.Errorf("lenient: %v", err)
+	}
+	if _, err := Parse([]byte(`{"name":"x"} {}`)); err == nil {
+		t.Error("trailing value accepted")
+	}
+	if _, err := Parse([]byte(`[1]`)); err == nil {
+		t.Error("array accepted")
+	}
+	if _, err := Parse([]byte("{\"name\":\"\xff\"}")); err == nil {
+		t.Error("invalid UTF-8 accepted")
+	}
+	big := []byte(`{"name":"` + strings.Repeat("a", MaxManifestBytes) + `"}`)
+	if _, err := Parse(big); err == nil {
+		t.Error("oversize manifest accepted")
+	}
+	if rep := Validate(big, Options{}); rep.OK() || rep.Problems[0].Rule != "size" {
+		t.Error("oversize not reported as size")
+	}
+	bigEv := []byte(`{"type":"heartbeat","sentAt":"2026-01-01T00:00:00Z","x":"` + strings.Repeat("a", MaxEventBytes) + `"}`)
+	if _, err := ParseEvent(bigEv); err == nil {
+		t.Error("oversize event accepted")
+	}
+}
+
+func FuzzParse(f *testing.F) {
+	for _, p := range []string{"../examples/manifest-minimal.json", "../examples/manifest-full.json", "../examples/events/now_playing.json"} {
+		f.Add(read(f, p))
+	}
+	f.Add([]byte(`{"streams":[{}],"value":{"recipients":[{"split":-1}]}}`))
+	f.Fuzz(func(t *testing.T, b []byte) {
+		if m, err := Parse(b); err == nil {
+			Normalize(m)
+			_ = m.Tier()
+		}
+		_, _ = ParseLenient(b)
+		_, _ = ParseEvent(b)
+		_, _ = ParseSchedule(b)
+		// Validate must never panic either.
+		_ = Validate(b, Options{})
+		_ = ValidateEvent(b)
+	})
+}

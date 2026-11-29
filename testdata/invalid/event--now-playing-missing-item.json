@@ -1,0 +1,43 @@
+{
+  "type": "now_playing",
+  "id": "k3x9-1042-1",
+  "sentAt": "2026-12-01T19:12:04.120Z",
+  "live": true,
+  "onAir": true,
+  "show": {
+    "title": "The Chillout Lounge",
+    "presenters": [
+      "Alex Vance"
+    ],
+    "startsAt": "2026-12-02T00:00:00Z",
+    "endsAt": "2026-12-02T02:00:00Z"
+  },
+  "listeners": 214,
+  "value": {
+    "type": "lightning",
+    "method": "lnaddress",
+    "recipients": [
+      {
+        "name": "Nova Pulse",
+        "type": "lnaddress",
+        "address": "novapulse@wallet.example.com",
+        "split": 50,
+        "role": "artist"
+      },
+      {
+        "name": "Alex Vance",
+        "type": "lnaddress",
+        "address": "alex@wallet.example.com",
+        "split": 25,
+        "role": "host"
+      },
+      {
+        "name": "Dune FM",
+        "type": "lnaddress",
+        "address": "station@wallet.example.com",
+        "split": 25,
+        "role": "station"
+      }
+    ]
+  }
+}

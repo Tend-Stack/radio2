@@ -1,0 +1,56 @@
+{
+  "type": "now_playing",
+  "id": "k3x9-1042-1",
+  "sentAt": "2026-12-01T19:12:04.120Z",
+  "item": {
+    "kind": "song",
+    "title": "Starlight Horizon",
+    "artists": [
+      "Nova Pulse"
+    ],
+    "album": "Deep Orbit",
+    "year": 2025,
+    "artwork": "/art/nova-pulse-deep-orbit-600.jpg",
+    "isrc": "bad",
+    "startedAt": "2026-12-01T19:12:04.000Z",
+    "durationMs": 210000
+  },
+  "live": true,
+  "onAir": true,
+  "show": {
+    "title": "The Chillout Lounge",
+    "presenters": [
+      "Alex Vance"
+    ],
+    "startsAt": "2026-12-02T00:00:00Z",
+    "endsAt": "2026-12-02T02:00:00Z"
+  },
+  "listeners": 214,
+  "value": {
+    "type": "lightning",
+    "method": "lnaddress",
+    "recipients": [
+      {
+        "name": "Nova Pulse",
+        "type": "lnaddress",
+        "address": "novapulse@wallet.example.com",
+        "split": 50,
+        "role": "artist"
+      },
+      {
+        "name": "Alex Vance",
+        "type": "lnaddress",
+        "address": "alex@wallet.example.com",
+        "split": 25,
+        "role": "host"
+      },
+      {
+        "name": "Dune FM",
+        "type": "lnaddress",
+        "address": "station@wallet.example.com",
+        "split": 25,
+        "role": "station"
+      }
+    ]
+  }
+}
