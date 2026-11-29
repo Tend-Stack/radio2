@@ -254,7 +254,7 @@ func brandBody() string {
 	w("<p>You can host the badge yourself instead of hot-linking it: download the PNG and point <code>src</code> at your own copy. Keep the <code>alt</code> text, and always set <code>width</code> and <code>height</code> to the 1x size.</p>\n")
 
 	// Logo files
-	w("<h2 id=\"logo\">The mark <a class=\"anchor\" href=\"#logo\" aria-label=\"Link to this section\">#</a></h2>\n<p>The mark is a numeral 2 with two radio waves above it. Use the colour version where you can, and a one-colour version where you cannot. Each comes as an SVG and as PNGs at 64, 128, 256 and 512 pixels.</p>\n<ul class=\"tiles\">\n")
+	w("<h2 id=\"logo\">The mark <a class=\"anchor\" href=\"#logo\" aria-label=\"Link to this section\">#</a></h2>\n<p>The mark is a numeral 2 with two radio waves above it. Use the colour version where you can, and a one-colour version where you cannot. The one-colour versions use solid strokes with no transparency, and the waves are thinner than the 2, so they work for print, embroidery and engraving. Each comes as an SVG and as PNGs at 64, 128, 256 and 512 pixels.</p>\n<ul class=\"tiles\">\n")
 	tile := func(thumb, bg, title, links string) {
 		w("<li class=\"tile\"><div class=\"thumb %s\"><img src=\"%s\" alt=\"%s\" loading=\"lazy\"></div><h4>%s</h4><p class=\"dls\">%s</p></li>\n", bg, hesc(thumb), hesc(title), hesc(title), links)
 	}

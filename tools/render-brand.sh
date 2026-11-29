@@ -25,14 +25,20 @@ FONT="'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-ser
 mkdir -p "$OUT"/{mark,lockups,badges,banners}
 
 # The mark, exactly as in assets/icon.svg. $1 = stroke colour.
+# $2 $3 = wave opacities (default .65 .35); $4 = outer wave width (default 4).
+# One-colour marks pass "1 1 3.5": solid strokes, hierarchy by width alone.
+# Dark-background marks pass ".9 .72" so the waves do not turn muddy.
 mark_paths() {
+  local o1=${2:-.65} o2=${3:-.35} w3=${4:-4} a1 a2
+  [ "$o1" = 1 ] || a1=" opacity=\"$o1\""
+  [ "$o2" = 1 ] || a2=" opacity=\"$o2\""
   cat <<P
-<g fill="none" stroke="$1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 30a10 10 0 1 1 18 6L22 54h22" stroke-width="7"/><path d="M17.3 21.5A17 17 0 0 1 46.7 21.5" stroke-width="4.5" opacity=".65"/><path d="M11.2 18A24 24 0 0 1 52.8 18" stroke-width="4" opacity=".35"/></g>
+<g fill="none" stroke="$1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 30a10 10 0 1 1 18 6L22 54h22" stroke-width="7"/><path d="M17.3 21.5A17 17 0 0 1 46.7 21.5" stroke-width="4.5"${a1:-}/><path d="M11.2 18A24 24 0 0 1 52.8 18" stroke-width="$w3"${a2:-}/></g>
 P
 }
-# Inline mark for HTML: $1 colour, $2 css size (px)
+# Inline mark for HTML: $1 colour, $2 css size (px), $3 $4 $5 as mark_paths
 mark_html() {
-  echo "<svg width=\"$2\" height=\"$2\" viewBox=\"0 0 64 64\" style=\"display:block;flex:none\">$(mark_paths "$1")</svg>"
+  echo "<svg width=\"$2\" height=\"$2\" viewBox=\"0 0 64 64\" style=\"display:block;flex:none\">$(mark_paths "$1" "${3:-}" "${4:-}" "${5:-}")</svg>"
 }
 svg_file() { # $1 file, $2 inner markup
   printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">\n%s\n</svg>\n' "$2" > "$1"
@@ -56,54 +62,55 @@ scale() {
 
 # ---- 1. The mark ---------------------------------------------------------
 svg_file "$OUT/mark/radio2-mark-color.svg"      "$(mark_paths $ORANGE)"
-svg_file "$OUT/mark/radio2-mark-color-dark.svg" "$(mark_paths $ORANGE_DK)"
-svg_file "$OUT/mark/radio2-mark-black.svg"      "$(mark_paths '#000000')"
-svg_file "$OUT/mark/radio2-mark-white.svg"      "$(mark_paths '#ffffff')"
+svg_file "$OUT/mark/radio2-mark-color-dark.svg" "$(mark_paths $ORANGE_DK .9 .72)"
+svg_file "$OUT/mark/radio2-mark-black.svg"      "$(mark_paths '#000000' 1 1 3.5)"
+svg_file "$OUT/mark/radio2-mark-white.svg"      "$(mark_paths '#ffffff' 1 1 3.5)"
 svg_file "$OUT/mark/radio2-app-icon.svg" "<rect width=\"64\" height=\"64\" fill=\"$PAPER\"/><g transform=\"translate(32 32) scale(.72) translate(-32 -31)\">$(mark_paths $ORANGE)</g>"
 for v in color:$ORANGE color-dark:$ORANGE_DK black:'#000000' white:'#ffffff'; do
   n=${v%%:*}; c=${v#*:}
-  { echo "<div style=\"width:512px;height:512px\">"; mark_html "$c" 512; echo "</div>"; } | render "mark-$n" 512 512 1
+  case $n in color-dark) x=".9 .72 4";; black|white) x="1 1 3.5";; *) x="";; esac
+  { echo "<div style=\"width:512px;height:512px\">"; mark_html "$c" 512 $x; echo "</div>"; } | render "mark-$n" 512 512 1
   for s in 64 128 256 512; do scale "mark-$n" "$OUT/mark/radio2-mark-$n-$s.png" $s $s; done
 done
 echo "<div style=\"width:512px;height:512px;background:$PAPER;display:flex;align-items:center;justify-content:center\">$(mark_html $ORANGE 372)</div>" | render tile 512 512 1
 for s in 64 128 256 512; do scale tile "$OUT/mark/radio2-app-icon-$s.png" $s $s opaque; done
 
 # ---- 2. Lockups (PNG only: the wordmark is live text) -------------------
-lockup() { # $1 name $2 layout $3 mark colour $4 text colour
+lockup() { # $1 name $2 layout $3 mark colour $4 text colour $5 file key $6 wave args
   if [ "$2" = h ]; then
     cat <<H | render "$1" 360 100 4
-<div style="width:360px;height:100px;display:flex;align-items:center;gap:14px;padding-left:2px">$(mark_html "$3" 88)<span style="font-size:50px;letter-spacing:-.02em;color:$4;line-height:1;white-space:nowrap">Radio 2.0</span></div>
+<div style="width:360px;height:100px;display:flex;align-items:center;gap:14px;padding-left:2px">$(mark_html "$3" 88 ${6:-})<span style="font-size:50px;letter-spacing:-.02em;color:$4;line-height:1;white-space:nowrap">Radio 2.0</span></div>
 H
     scale "$1" "$OUT/lockups/radio2-lockup-$5.png" 360 100
     scale "$1" "$OUT/lockups/radio2-lockup-$5@2x.png" 720 200
   else
     cat <<H | render "$1" 240 240 4
-<div style="width:240px;height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">$(mark_html "$3" 128)<span style="font-size:46px;letter-spacing:-.02em;color:$4;line-height:1;white-space:nowrap">Radio 2.0</span></div>
+<div style="width:240px;height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">$(mark_html "$3" 128 ${6:-})<span style="font-size:46px;letter-spacing:-.02em;color:$4;line-height:1;white-space:nowrap">Radio 2.0</span></div>
 H
     scale "$1" "$OUT/lockups/radio2-lockup-$5.png" 240 240
     scale "$1" "$OUT/lockups/radio2-lockup-$5@2x.png" 480 480
   fi
 }
 lockup lk-h-light h $ORANGE    $INK    horizontal-light
-lockup lk-h-dark  h $ORANGE_DK '#f4f2ee' horizontal-dark
+lockup lk-h-dark  h $ORANGE_DK '#f4f2ee' horizontal-dark '.9 .72 4'
 lockup lk-s-light s $ORANGE    $INK    stacked-light
-lockup lk-s-dark  s $ORANGE_DK '#f4f2ee' stacked-dark
+lockup lk-s-dark  s $ORANGE_DK '#f4f2ee' stacked-dark '.9 .72 4'
 
 # ---- 3. Badges (PNG only, 1x and 2x) -------------------------------------
 badge() { # $1 family(station|works) $2 style $3 size(160|240)
-  local label main="Radio 2.0" bg border fg mk fgl
+  local label main="Radio 2.0" bg border fg mk fgl mx=""
   case $1 in station) label="This station is on";; works) label="Works with";; esac
   case $2 in
     light)  bg=$PAPER;  border=$INK;     fg=$INK;       fgl=$MUTED;   mk=$ORANGE;;
-    dark)   bg=$NIGHT;  border='#4a4744'; fg='#f4f2ee'; fgl='#b9b4ac'; mk=$ORANGE_DK;;
-    orange) bg=$ORANGE; border=$ORANGE;  fg='#ffffff';  fgl='#ffffff'; mk='#ffffff';;
+    dark)   bg=$NIGHT;  border='#4a4744'; fg='#f4f2ee'; fgl='#b9b4ac'; mk=$ORANGE_DK; mx='.9 .72 4';;
+    orange) bg=$ORANGE; border=$ORANGE;  fg='#ffffff';  fgl='#ffffff'; mk='#ffffff'; mx='1 1 3.5';;
   esac
   local W H R MK LS MS PAD GAP LB
   if [ "$3" = 240 ]; then W=240 H=72 R=14 MK=54 LS=12 MS=27 PAD=15 GAP=11 LB=3
   else W=160 H=48 R=10 MK=36 LS=9 MS=18 PAD=10 GAP=8 LB=2; fi
   cat <<H | render "b-$1-$2-$3" $W $H 8
 <div style="box-sizing:border-box;width:${W}px;height:${H}px;border-radius:${R}px;background:$bg;border:1px solid $border;display:flex;align-items:center;gap:${GAP}px;padding:0 ${PAD}px 0 ${PAD}px">
-$(mark_html "$mk" $MK)
+$(mark_html "$mk" $MK $mx)
 <div style="display:flex;flex-direction:column;justify-content:center;gap:${LB}px;white-space:nowrap"><span style="font-size:${LS}px;font-weight:600;color:$fgl;line-height:1;letter-spacing:.01em">$label</span><span style="font-size:${MS}px;color:$fg;line-height:1;letter-spacing:-.02em">$main</span></div>
 </div>
 H

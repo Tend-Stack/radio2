@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<style>path{stroke:#c4471a}@media (prefers-color-scheme:dark){path{stroke:#f08a5d}}</style>
+<style>path{stroke:#c4471a}@media (prefers-color-scheme:dark){path{stroke:#f08a5d}.a{opacity:.9}.b{opacity:.72}}</style>
 <path d="M22 30a10 10 0 1 1 18 6L22 54h22" stroke-width="7"/>
-<path d="M17.3 21.5A17 17 0 0 1 46.7 21.5" stroke-width="4.5" opacity=".65"/>
-<path d="M11.2 18A24 24 0 0 1 52.8 18" stroke-width="4" opacity=".35"/>
+<path d="M17.3 21.5A17 17 0 0 1 46.7 21.5" stroke-width="4.5" opacity=".65" class="a"/>
+<path d="M11.2 18A24 24 0 0 1 52.8 18" stroke-width="4" opacity=".35" class="b"/>
 </svg>

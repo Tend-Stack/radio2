@@ -20,6 +20,8 @@
     --link: #7ab7ff; --accent: #7ab7ff; --brand: #f08a5d; --warn-bg: #3a2f10; --warn-fg: #f3d98b;
     --k: #7ab7ff; --s: #7ee0a0; --n: #ffb870; --l: #c9a7ff;
   }
+  .wordmark .wa { opacity: .9; }
+  .wordmark .wb { opacity: .72; }
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-block-start: 5rem; }
