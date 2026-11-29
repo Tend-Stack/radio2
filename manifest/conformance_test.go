@@ -394,8 +394,8 @@ func TestExampleGUIDWarns(t *testing.T) {
 }
 
 func TestCountries(t *testing.T) {
-	if len(countries) != 249 {
-		t.Fatalf("%d country codes, want 249", len(countries))
+	if len(countries) != 250 {
+		t.Fatalf("%d country codes, want 250", len(countries))
 	}
 	for _, c := range []string{"GB", "US", "DO", "AQ", "SS", "BQ", "XK"} {
 		if !IsCountry(c) {
