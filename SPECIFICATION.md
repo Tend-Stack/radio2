@@ -3,7 +3,7 @@
 - **Version:** 0.2.1-draft. Manifests still declare `"specVersion": "0.2"`; draft revisions of 0.2 change no wire format.
 - **Status:** working draft, open for comment; not stable.
 - **Licence:** MIT.
-- **Working name:** "Radio 2.0". The public name is not chosen yet.
+- **Name:** Radio 2.0. Home: <https://radio2.org>.
 
 The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when, and only when, they appear in all capitals.
 

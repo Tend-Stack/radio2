@@ -2,6 +2,7 @@
 
 ## v0.2.1-draft
 
+- **Name and home:** "Radio 2.0" is the name of the standard (no longer a working name); radio2.org is live and serves the schemas at their `$id` addresses.
 - **Header block of the specification as a list:** the version, status, licence and name lines ran together into one paragraph.
 - **Validators strict, consumers lenient (2.1):** says outright that unknown members are an error to a validator and ignored by a consumer, for manifests, events and schedules.
 - **Development-tier manifests never verified (4.3):** they may pass the origin check so publishers can test, but never count as verified.

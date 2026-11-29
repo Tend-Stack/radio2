@@ -1,6 +1,6 @@
 # Radio 2.0 station manifest (working draft 0.2)
 
-"Radio 2.0" is a working name; the public name of this standard is still open and may change before the first stable release.
+Radio 2.0 lives at [radio2.org](https://radio2.org).
 
 Radio 2.0 is a small open standard for live internet radio. A station publishes one JSON file, the **manifest**, that says who it is, how to hear it, where its live "now playing" events and schedule are, how to reach the studio and how listeners can support it. Players and directories find the manifest from a stream URL or a homepage, check that the station publishes it, and keep following the station by a permanent `guid` when its stream hosts, ports or formats change.
 
@@ -66,7 +66,7 @@ The two work together: a station that also publishes a podcast feed can announce
 
 This is a working draft. Nothing is stable, and nothing here has been registered with IANA yet (see section 11 of the specification).
 
-- **Home:** radio2.org is the planned home of the standard and its schemas (the schema `$id`s already use `https://radio2.org/schema/v0.2/`). The site is not live yet; until it is, the schemas are the files in this folder.
+- **Home:** [radio2.org](https://radio2.org) hosts the specification, and the schemas at their `$id` addresses (`https://radio2.org/schema/v0.2/`).
 - **Reference implementations are planned, not published.** There is no SDK, package or library for this standard yet. A Go library and validator are planned, as is publisher support in TendCast (radio automation software by TEND STACK LLC) and reader support in a station directory.
 
 ## Licence
