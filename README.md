@@ -112,7 +112,7 @@ This is a working draft. Nothing is stable, and nothing here has been registered
 
 - **Community:** questions and ideas go to [Discussions](https://github.com/Tend-Stack/radio2/discussions); the [wiki](https://github.com/Tend-Stack/radio2/wiki) lists implementations.
 - **Home:** [radio2.org](https://radio2.org) hosts the specification, and the schemas at their `$id` addresses (`https://radio2.org/schema/v0.2/`).
-- **Reference implementation:** the Go library and `radio2` command line tool described above are in this repository; there are no packaged releases or SDKs in other languages yet. Publisher support in TendCast (radio automation software by TEND STACK LLC) and reader support in a station directory are planned.
+- **Reference implementation:** the Go library and `radio2` command line tool described above are in this repository; each specification draft is published as a [release](https://github.com/Tend-Stack/radio2/releases) with prebuilt binaries; there are no SDKs in other languages yet. Publisher support in TendCast (radio automation software by TEND STACK LLC) and reader support in a station directory are planned.
 
 ## Licence
 
