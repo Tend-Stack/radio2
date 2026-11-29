@@ -8,7 +8,7 @@ This is a short placeholder. More questions will be added as people ask them.
 
 ## Is this finished?
 
-No. It is a draft for comment, version 0.2.2. Fields, names and rules can still change.
+No. It is a draft for comment, version 0.2.3. Fields, names and rules can still change.
 
 ## Who is behind it?
 
@@ -32,4 +32,4 @@ Not yet that we can point to. You can validate a manifest with any JSON Schema v
 
 ## Does it handle payments?
 
-The draft aligns with Podcasting 2.0 value-for-value ideas, where a manifest only lists addresses and the listener's own wallet pays. A manifest holds, routes and processes no money. See the specification for what v0.2.2 covers.
+The draft aligns with Podcasting 2.0 value-for-value ideas, where a manifest only lists addresses and the listener's own wallet pays. A manifest holds, routes and processes no money. See the specification for what v0.2.3 covers.

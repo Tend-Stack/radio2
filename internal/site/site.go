@@ -215,7 +215,7 @@ func (b *builder) specPage() error {
 		}
 		body += "</ul>\n"
 	}
-	return b.write("specification/", Page{Title: "Specification", Description: "The Radio 2.0 specification, v0.2.2 draft, request for comments.", Nav: "specification", Body: template.HTML(body), TOC: toc})
+	return b.write("specification/", Page{Title: "Specification", Description: "The Radio 2.0 specification, v0.2.3 draft, request for comments.", Nav: "specification", Body: template.HTML(body), TOC: toc})
 }
 
 func (b *builder) changesPage() error {
@@ -226,7 +226,7 @@ func (b *builder) changesPage() error {
 		return err
 	}
 	return b.markdownPage("changes/", "changes", "Changes",
-		"What changed between the earlier Radio 2.0 draft and v0.2.2.", src, specLinks(rootFor("changes/"), ""), true)
+		"What changed between the earlier Radio 2.0 draft and v0.2.3.", src, specLinks(rootFor("changes/"), ""), true)
 }
 
 func (b *builder) appendixPages() error {
@@ -272,7 +272,7 @@ func (b *builder) schemaPages() error {
 		list = append(list, Schema{File: filepath.Base(f), Title: meta.Title, ID: meta.ID, Description: meta.Description})
 	}
 	var sb strings.Builder
-	sb.WriteString("<h1>Schemas</h1>\n<p>The JSON Schema files for Radio 2.0 v0.2.2 (draft). Their <code>$id</code> URLs resolve to the copies on this site.</p>\n")
+	sb.WriteString("<h1>Schemas</h1>\n<p>The JSON Schema files for Radio 2.0 v0.2.3 (draft). Their <code>$id</code> URLs resolve to the copies on this site.</p>\n")
 	if len(list) == 0 {
 		sb.WriteString("<p>No schema files have been published yet.</p>\n")
 	} else {
@@ -294,7 +294,7 @@ func (b *builder) schemaPages() error {
 		}
 		sb.WriteString("</ul>\n")
 	}
-	return b.write("schemas/", Page{Title: "Schemas", Description: "JSON Schema files for Radio 2.0 v0.2.2 draft.", Nav: "schemas", Body: template.HTML(sb.String())})
+	return b.write("schemas/", Page{Title: "Schemas", Description: "JSON Schema files for Radio 2.0 v0.2.3 draft.", Nav: "schemas", Body: template.HTML(sb.String())})
 }
 
 func (b *builder) examplePages() error {
@@ -319,7 +319,7 @@ func (b *builder) examplePages() error {
 	})
 	sort.Slice(list, func(i, j int) bool { return list[i].Path < list[j].Path })
 	var sb strings.Builder
-	sb.WriteString("<h1>Examples</h1>\n<p>Example documents from the v0.2.2 draft. Each one is checked against the schemas when this site is built.</p>\n")
+	sb.WriteString("<h1>Examples</h1>\n<p>Example documents from the v0.2.3 draft. Each one is checked against the schemas when this site is built.</p>\n")
 	if len(list) == 0 {
 		sb.WriteString("<p>No examples have been published yet.</p>\n")
 	}
