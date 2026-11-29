@@ -24,8 +24,13 @@ type Result struct {
 func Validate(doc string) Result {
 	rep := manifest.Validate([]byte(doc), manifest.Options{})
 	res := Result{OK: rep.OK(), Errors: []Issue{}, Warnings: []Issue{}}
+	seen := map[Issue]bool{}
 	for _, p := range rep.Problems {
 		i := Issue{Pointer: p.Pointer, Message: p.Message, Severity: string(p.Severity)}
+		if seen[i] {
+			continue // the library can report one finding through two rules
+		}
+		seen[i] = true
 		if p.Severity == manifest.SeverityError {
 			res.Errors = append(res.Errors, i)
 		} else {

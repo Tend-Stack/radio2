@@ -188,3 +188,8 @@ details.card[open] > summary::before { transform: rotate(45deg); }
 @media (max-width: 30rem) { .card { padding-inline: 0.9rem; } .row { padding-inline: 0.7rem; } .indent { margin-inline-start: 0.5rem; } }
 .creator { min-inline-size: 0; max-inline-size: 100%; }
 .preview { max-inline-size: 100%; }
+.carries { border: 1px dashed var(--line) !important; border-radius: 8px; padding: 0.4rem 0.8rem 0.6rem !important; margin-block: 0.75rem 0; }
+.carries legend { font-weight: 600; font-size: 0.95rem; padding-inline: 0.25rem; }
+.carries .check { margin-block: 0.4rem 0; }
+.label-line { margin-block: 0.4rem 0; }
+.label-preview { color: var(--fg); font-size: 1rem; }

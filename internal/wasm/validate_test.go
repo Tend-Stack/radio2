@@ -61,3 +61,41 @@ func TestPointersAndShape(t *testing.T) {
 		t.Errorf("garbage must give one error, got %+v", res)
 	}
 }
+
+func TestOnAirExamples(t *testing.T) {
+	for _, name := range []string{"manifest-full.json", "manifest-dab.json", "manifest-web-only.json"} {
+		data, err := os.ReadFile(filepath.Join(specDir, "examples", name))
+		if err != nil {
+			t.Skipf("%s: %v", name, err)
+		}
+		if res := Validate(string(data)); !res.OK {
+			t.Errorf("%s: want valid, got %+v", name, res.Errors)
+		}
+	}
+}
+
+func TestOnAirFixturesPointAtTheField(t *testing.T) {
+	want := map[string]string{
+		"manifest--carries-web-mixed.json":            "/streams/0/carries",
+		"manifest--on-air-without-transmissions.json": "/broadcast/transmissions",
+		"manifest--dab-with-frequency.json":           "/broadcast/transmissions/0/frequencyMhz",
+		"manifest--carries-unknown-id.json":           "/streams/0/carries/0",
+	}
+	for name, ptr := range want {
+		data, err := os.ReadFile(filepath.Join(specDir, "testdata/invalid", name))
+		if err != nil {
+			t.Skipf("%s: %v", name, err)
+		}
+		res := Validate(string(data))
+		if res.OK || res.Errors[0].Pointer != ptr {
+			t.Errorf("%s: want first error at %s, got %+v", name, ptr, res.Errors)
+		}
+		seen := map[Issue]bool{}
+		for _, e := range res.Errors {
+			if seen[e] {
+				t.Errorf("%s: duplicate issue %+v", name, e)
+			}
+			seen[e] = true
+		}
+	}
+}

@@ -19,14 +19,25 @@
     hls: { mime: "application/vnd.apple.mpegurl", protocol: "hls", hint: "HLS is a playlist of short segments (a .m3u8 address). It is robust on bad networks, with a longer delay." },
     other: { mime: "", protocol: "http", hint: "Any other audio type: enter its MIME type below. It is served over plain HTTP." }
   };
-  var ORDER = ["specVersion", "guid", "manifestUrl", "locked", "name", "tagline", "description", "homepage", "language", "country", "location", "genres", "branding", "streams", "events", "schedule", "contact", "value", "videoStreams", "extensions"];
-  var BASES = { streams: "/streams", social: "/contact/social", recipients: "/value/recipients" };
-  var LISTS = { stream: $("streams"), social: $("social"), recipient: $("recipients") };
-  var TEMPLATES = { stream: "tpl-stream", social: "tpl-social", recipient: "tpl-recipient" };
-  var BASE_OF = { stream: BASES.streams, social: BASES.social, recipient: BASES.recipients };
-  var NAMES = { stream: "Stream", social: "Link", recipient: "Recipient" };
+  var ORDER = ["specVersion", "guid", "manifestUrl", "locked", "name", "tagline", "description", "homepage", "language", "country", "location", "genres", "branding", "broadcast", "streams", "events", "schedule", "contact", "value", "videoStreams", "extensions"];
+  var LISTS = { stream: $("streams"), social: $("social"), recipient: $("recipients"), trans: $("transmissions") };
+  var TEMPLATES = { stream: "tpl-stream", social: "tpl-social", recipient: "tpl-recipient", trans: "tpl-trans" };
+  var BASE_OF = { stream: "/streams", social: "/contact/social", recipient: "/value/recipients", trans: "/broadcast/transmissions" };
+  var NAMES = { stream: "Stream", social: "Link", recipient: "Recipient", trans: "Transmission" };
+  var ADD_BTN = { stream: "btn-add-stream", social: "btn-add-social", recipient: "btn-add-recipient", trans: "btn-add-trans" };
+  var SLOTS = { "streams-err": "stream", "recipients-err": "recipient", "trans-err": "trans" };
+  var BAND_NAMES = { fm: "FM", am: "AM", lw: "LW", sw: "SW", hd_fm: "HD Radio", hd_am: "HD Radio", dab: "DAB", dab_plus: "DAB+", drm: "DRM", drm_plus: "DRM+", satellite: "Satellite", cable: "Cable", dtv: "Digital TV" };
+  // Members each band uses (spec section 2.6); the form shows only these.
+  var BAND_FIELDS = {
+    fm: ["frequencyMhz", "ecc", "rds/pi", "rds/ps"], am: ["frequencyKhz"], lw: ["frequencyKhz"], sw: ["frequencyKhz"],
+    hd_fm: ["frequencyMhz", "subchannel"], hd_am: ["frequencyKhz", "subchannel"], dab: ["block", "serviceId", "ensembleId", "ecc"], dab_plus: ["block", "serviceId", "ensembleId", "ecc"],
+    drm: ["frequencyKhz"], drm_plus: ["frequencyMhz"], satellite: ["channel", "provider"], cable: ["channel", "provider"], dtv: ["channel", "provider"]
+  };
+  var COMMON_TX = ["callSign", "licensedName", "area/city", "area/region", "area/country", "coverage/note", "coverage/url", "regulatorIds/0/authority", "regulatorIds/0/kind", "regulatorIds/0/id"];
+  var UPPER = { callSign: 1, block: 1, serviceId: 1, ensembleId: 1, ecc: 1, "rds/pi": 1, "area/country": 1 };
 
   var state = { urlTouched: false, interacted: false, showAll: false, wasm: "loading", valid: false, genres: [], uid: 0, timer: 0 };
+  var carryOf = new WeakMap(); // stream row -> { web, ids (transmission row uids), unknown }
   var extras = new WeakMap(); // members of an imported row that the form has no field for
   var rest = {};              // imported top-level members the form has no field for
   var restSub = {};           // the same, inside branding, events, schedule, contact and value
@@ -74,11 +85,17 @@
       });
     });
     var row = tpl.firstElementChild;
+    row.dataset.uid = "u" + id;
     extras.set(row, {});
     LISTS[kind].appendChild(row);
-    if (kind === "stream") fillStream(row, data || {});
+    if (kind === "stream") {
+      var air = airMode();
+      carryOf.set(row, { web: !air, ids: air ? allTrans() : [], unknown: [] });
+      fillStream(row, data || {});
+    } else if (kind === "trans") fillTrans(row, data || {});
     else if (data) fillSimple(row, data);
     if (kind === "stream" && !data && !document.querySelector("[data-role=default]:checked")) row.querySelector("[data-role=default]").checked = true;
+    if (kind === "trans" && !data) addToStreams(row.dataset.uid);
     renumber(kind);
     if (focus) row.querySelector("input,select").focus();
     return row;
@@ -91,6 +108,16 @@
     });
     if (kind === "stream") $("streams-empty").hidden = list.length > 0;
     if (kind === "recipient") splitInfo();
+    if (kind === "trans") { $("trans-empty").hidden = list.length > 0; syncCarries(); }
+  }
+  function airMode() { return $("f-mode-air").checked; }
+  function allTrans() { return rows("trans").map(function (r) { return r.dataset.uid; }); }
+  // A new transmission is carried by every stream by default: the common case.
+  function addToStreams(uid) {
+    rows("stream").forEach(function (r) {
+      var c = carryOf.get(r); c.web = false;
+      if (c.ids.indexOf(uid) < 0) c.ids.push(uid);
+    });
   }
   function fillSimple(row, data) {
     var known = [];
@@ -112,14 +139,18 @@
     return "other";
   }
   function fillStream(row, data) {
-    var fmt = formatOf(data.mimeType);
+    var fmt = data.mimeType ? formatOf(data.mimeType) : "opus";
     row.querySelector("[data-role=format]").value = fmt;
     row.querySelector("[data-sub=mimeType]").value = fmt === "other" ? (data.mimeType || "") : "";
     ["url", "bitrate", "sampleRate", "channels"].forEach(function (k) {
       if (data[k] !== undefined) row.querySelector("[data-sub=" + k + "]").value = data[k];
     });
     row.querySelector("[data-role=default]").checked = data["default"] === true;
-    var more = leftover(data, ["url", "mimeType", "bitrate", "sampleRate", "channels", "default"]) || {};
+    if (Array.isArray(data.carries)) {
+      var c = carryOf.get(row);
+      c.web = data.carries.indexOf("web") >= 0; c.ids = []; c.unknown = data.carries.filter(function (x) { return x !== "web"; });
+    }
+    var more = leftover(data, ["url", "mimeType", "bitrate", "sampleRate", "channels", "default", "carries"]) || {};
     extras.set(row, more);
     formatChanged(row, true);
   }
@@ -128,6 +159,122 @@
     row.querySelector("[data-role=mime-wrap]").hidden = fmt !== "other";
     row.querySelector(".fmt-hint").textContent = FORMATS[fmt].hint;
     if (!keepProtocol) delete extras.get(row).protocol;
+  }
+  // ---------- transmissions ----------
+  function tget(row, sub) { var el = row.querySelector('[data-sub="' + sub + '"]'); return el ? el.value.trim() : ""; }
+  function tfill(row, sub, v) { var el = row.querySelector('[data-sub="' + sub + '"]'); if (el && (typeof v === "string" || typeof v === "number")) el.value = v; }
+  function fillTrans(row, d) {
+    var band = BAND_FIELDS[d.band] ? d.band : "fm";
+    row.querySelector("[data-role=band]").value = band;
+    ["frequencyMhz", "frequencyKhz", "subchannel", "block", "channel", "provider", "callSign", "licensedName", "ecc", "serviceId", "ensembleId"].forEach(function (k) { tfill(row, k, d[k]); });
+    if (isObj(d.rds)) { tfill(row, "rds/pi", d.rds.pi); tfill(row, "rds/ps", d.rds.ps); }
+    if (isObj(d.area)) ["city", "region", "country"].forEach(function (k) { tfill(row, "area/" + k, d.area[k]); });
+    if (isObj(d.coverage)) { tfill(row, "coverage/note", d.coverage.note); tfill(row, "coverage/url", d.coverage.url); }
+    var more = leftover(d, ["band", "frequencyMhz", "frequencyKhz", "subchannel", "block", "channel", "provider", "callSign", "licensedName", "ecc", "serviceId", "ensembleId", "rds", "area", "coverage", "regulatorIds"]) || {};
+    if (Array.isArray(d.regulatorIds) && isObj(d.regulatorIds[0])) {
+      ["authority", "kind", "id"].forEach(function (k) { tfill(row, "regulatorIds/0/" + k, d.regulatorIds[0][k]); });
+      more.regRest = d.regulatorIds.slice(1);
+    }
+    extras.set(row, more);
+    bandChanged(row);
+  }
+  function bandChanged(row) {
+    var band = row.querySelector("[data-role=band]").value;
+    row.querySelectorAll("[data-bands]").forEach(function (el) {
+      var on = el.dataset.bands.split(" ").indexOf(band) >= 0;
+      el.hidden = !on;
+    });
+    updateLabel(row);
+  }
+  function mhz(v) { var n = Number(v); return isFinite(n) && v !== "" ? (Number.isInteger(n) ? n.toFixed(1) : String(n)) : ""; }
+  function txLabel(row) {
+    var band = row.querySelector("[data-role=band]").value, f = tget(row, "frequencyMhz"), k = tget(row, "frequencyKhz"), sub = tget(row, "subchannel");
+    var m = mhz(f), t = "";
+    switch (band) {
+      case "fm": t = m ? m + " FM" : "FM"; break;
+      case "am": t = k ? k + " AM" : "AM"; break;
+      case "lw": t = k ? k + " kHz LW" : "Long wave"; break;
+      case "sw": t = k ? k + " kHz SW" : "Short wave"; break;
+      case "hd_fm": t = (m ? m + " " : "HD Radio ") + (sub ? "HD" + sub : "HD"); break;
+      case "hd_am": t = (k ? k + " " : "HD Radio ") + (sub ? "HD" + sub : "HD"); break;
+      case "dab": t = "DAB " + tget(row, "block"); break;
+      case "dab_plus": t = "DAB+ " + tget(row, "block"); break;
+      case "drm": t = k ? "DRM " + k + " kHz" : "DRM"; break;
+      case "drm_plus": t = m ? "DRM+ " + m + " MHz" : "DRM+"; break;
+      default: t = (tget(row, "provider") + " " + tget(row, "channel")).trim() || BAND_NAMES[band];
+    }
+    var id = tget(row, "callSign").toUpperCase() || tget(row, "licensedName");
+    return (t.trim() + (id ? " " + id : "")).trim();
+  }
+  function updateLabel(row) { row.querySelector(".label-preview").textContent = txLabel(row); }
+  function txBuild(row) {
+    var band = row.querySelector("[data-role=band]").value, ex = extras.get(row) || {}, t = {};
+    var id = ex.id;
+    if (!id) {
+      var sub = tget(row, "subchannel");
+      var base = (band === "hd_fm" || band === "hd_am") ? "hd" + (sub || "") : band.replace("_", "");
+      id = base; var n = 1;
+      rows("trans").forEach(function (r) { if (r !== row && r.dataset.autoId === id) id = base + "-" + (++n); });
+    }
+    row.dataset.autoId = id;
+    t.id = id; t.band = band;
+    var put2 = function (o, k, sub) { var v = tget(row, sub || k); if (v !== "") o[k] = UPPER[sub || k] ? v.toUpperCase() : v; };
+    BAND_FIELDS[band].forEach(function (sub) {
+      if (sub.indexOf("rds/") === 0) return;
+      var v = tget(row, sub);
+      if (v === "") return;
+      t[sub] = (/^(frequency|subchannel)/.test(sub)) ? Number(v) : (UPPER[sub] ? v.toUpperCase() : v);
+    });
+    put2(t, "callSign"); put2(t, "licensedName");
+    if (band === "fm") { var r = {}; put2(r, "pi", "rds/pi"); put2(r, "ps", "rds/ps"); if (Object.keys(r).length) t.rds = r; }
+    var area = {}; put2(area, "city", "area/city"); put2(area, "region", "area/region"); put2(area, "country", "area/country");
+    if (Object.keys(area).length) t.area = area;
+    var cov = {}; put2(cov, "note", "coverage/note"); put2(cov, "url", "coverage/url");
+    if (Object.keys(cov).length) t.coverage = cov;
+    var reg = {}; put2(reg, "authority", "regulatorIds/0/authority"); put2(reg, "kind", "regulatorIds/0/kind"); put2(reg, "id", "regulatorIds/0/id");
+    var regs = Object.keys(reg).length ? [reg] : [];
+    if (ex.regRest && ex.regRest.length) regs = regs.concat(ex.regRest);
+    if (regs.length) t.regulatorIds = regs;
+    Object.keys(ex).forEach(function (k) { if (k !== "regRest" && !(k in t)) t[k] = ex[k]; });
+    return t;
+  }
+  // "This stream carries": a checkbox per transmission, kept in step with the transmission rows.
+  function syncCarries() {
+    var air = airMode(), trs = air ? rows("trans") : [];
+    rows("stream").forEach(function (row) {
+      var c = carryOf.get(row), box = row.querySelector(".carry-list");
+      if (!c) return;
+      var want = [{ key: "web", label: "Web only" }].concat(trs.map(function (r) { return { key: r.dataset.uid, label: txLabel(r) || "Transmission" }; }));
+      var have = Array.prototype.map.call(box.querySelectorAll("input"), function (i) { return i.dataset.carry; });
+      if (have.join("|") !== want.map(function (w) { return w.key; }).join("|")) {
+        box.textContent = "";
+        want.forEach(function (w) {
+          var div = document.createElement("div"), inp = document.createElement("input"), lab = document.createElement("label");
+          div.className = "check"; inp.type = "checkbox"; inp.id = "c-" + row.dataset.uid + "-" + w.key; inp.dataset.carry = w.key;
+          lab.htmlFor = inp.id; div.appendChild(inp); div.appendChild(lab); box.appendChild(div);
+        });
+      }
+      Array.prototype.forEach.call(box.querySelectorAll("input"), function (inp, i) {
+        inp.checked = inp.dataset.carry === "web" ? c.web : c.ids.indexOf(inp.dataset.carry) >= 0;
+        inp.nextElementSibling.textContent = want[i].label;
+      });
+    });
+  }
+  function carriesFor(row) {
+    var c = carryOf.get(row), ids = [];
+    if (c.web) return ["web"];
+    rows("trans").forEach(function (r) { if (c.ids.indexOf(r.dataset.uid) >= 0) ids.push(r.dataset.autoId || txBuild(r).id); });
+    return ids.concat(c.unknown);
+  }
+  function modeChanged() {
+    var air = airMode();
+    $("onair-fields").hidden = !air;
+    rows("stream").forEach(function (r) {
+      var c = carryOf.get(r);
+      if (!air) { c.web = true; c.ids = []; c.unknown = []; }
+      else if (c.web && rows("trans").length) { c.web = false; c.ids = allTrans(); }
+    });
+    syncCarries();
   }
   function moveRow(row, dir) {
     var list = row.parentNode, kind = row.dataset.row, sib = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
@@ -144,7 +291,8 @@
     var next = row.nextElementSibling || row.previousElementSibling;
     list.removeChild(row);
     renumber(kind);
-    var target = next ? next.querySelector("[data-act=remove]") : $({ stream: "btn-add-stream", social: "btn-add-social", recipient: "btn-add-recipient" }[kind]);
+    var target = next ? next.querySelector("[data-act=remove]") : $(ADD_BTN[kind]);
+    if (kind === "trans") rows("stream").forEach(function (r) { var c = carryOf.get(r), j = c.ids.indexOf(row.dataset.uid); if (j >= 0) c.ids.splice(j, 1); });
     target.focus();
     say(NAMES[kind] + " " + (i + 1) + " removed. " + rows(kind).length + " left.");
     changed();
@@ -189,6 +337,10 @@
     if (Object.keys(br).length) p.branding = br;
 
     var seen = {};
+    var air = airMode(), trs = air ? rows("trans").map(txBuild) : [];
+    var bc = { mode: air ? "on_air" : "web_only" };
+    if (trs.length) bc.transmissions = trs;
+    p.broadcast = withRest("broadcast", bc);
     p.streams = rows("stream").map(function (row) {
       var fmt = row.querySelector("[data-role=format]").value, ex = extras.get(row) || {}, s = {};
       var sub = function (k) { return row.querySelector("[data-sub=" + k + "]"); };
@@ -200,6 +352,8 @@
       put(s, "bitrate", bitrate); put(s, "sampleRate", num(sub("sampleRate"))); put(s, "channels", num(sub("channels")));
       Object.keys(ex).forEach(function (k) { if (!(k in s)) s[k] = ex[k]; });
       if (row.querySelector("[data-role=default]").checked) s["default"] = true;
+      s.carries = carriesFor(row);
+      if (!s.carries.length) delete s.carries;
       return s;
     });
 
@@ -237,7 +391,8 @@
   // ---------- manifest -> model ----------
   function clearForm() {
     form.reset();
-    ["stream", "social", "recipient"].forEach(function (k) { LISTS[k].textContent = ""; renumber(k); });
+    ["stream", "social", "recipient", "trans"].forEach(function (k) { LISTS[k].textContent = ""; renumber(k); });
+    $("f-mode-web").checked = true; $("onair-fields").hidden = true;
     state.genres = []; renderGenres();
     rest = {}; restSub = {}; state.urlTouched = false;
     form.querySelectorAll("[data-touched]").forEach(function (el) { delete el.dataset.touched; });
@@ -245,7 +400,7 @@
   function setv(id, v) { if (typeof v === "string" || typeof v === "number") $(id).value = v; }
   function fill(m) {
     clearForm();
-    var known = ["specVersion", "guid", "manifestUrl", "locked", "name", "tagline", "description", "homepage", "language", "country", "genres", "branding", "streams", "events", "schedule", "contact", "value"];
+    var known = ["specVersion", "guid", "manifestUrl", "locked", "name", "tagline", "description", "homepage", "language", "country", "genres", "branding", "broadcast", "streams", "events", "schedule", "contact", "value"];
     rest = leftover(m, known) || {};
     setv("f-guid", m.guid); setv("f-manifesturl", m.manifestUrl); $("f-locked").checked = m.locked === true;
     setv("f-name", m.name); setv("f-tagline", m.tagline); setv("f-description", m.description);
@@ -254,7 +409,15 @@
     if (Array.isArray(m.genres)) state.genres = m.genres.filter(function (g) { return typeof g === "string"; }).slice(0, 10);
     renderGenres();
     if (isObj(m.branding)) { setv("f-logo", m.branding.logo); restSub.branding = leftover(m.branding, ["logo"]); }
+    var bc = isObj(m.broadcast) ? m.broadcast : null;
+    if (bc) {
+      $(bc.mode === "on_air" ? "f-mode-air" : "f-mode-web").checked = true;
+      $("onair-fields").hidden = bc.mode !== "on_air";
+      restSub.broadcast = leftover(bc, ["mode", "transmissions"]);
+    }
     if (Array.isArray(m.streams)) m.streams.forEach(function (s) { if (isObj(s)) addRow("stream", s); });
+    if (bc && Array.isArray(bc.transmissions)) bc.transmissions.forEach(function (t) { if (isObj(t)) addRow("trans", t); });
+    resolveCarries();
     if (isObj(m.events)) { setv("f-sse", m.events.sse); setv("f-poll", m.events.poll); setv("f-interval", m.events.pollInterval); restSub.events = leftover(m.events, ["sse", "poll", "pollInterval"]); }
     if (isObj(m.schedule)) { setv("f-tz", m.schedule.timeZone); setv("f-sched-json", m.schedule.json); setv("f-sched-ical", m.schedule.ical); restSub.schedule = leftover(m.schedule, ["timeZone", "json", "ical"]); }
     if (isObj(m.contact)) {
@@ -272,6 +435,17 @@
     }
     if (!val("f-guid")) $("f-guid").value = uuid();
     syncSections();
+  }
+  // Imported carries name transmission ids; link them to the rows now that both exist.
+  function resolveCarries() {
+    var byId = {};
+    rows("trans").forEach(function (r) { byId[(extras.get(r) || {}).id] = r.dataset.uid; });
+    rows("stream").forEach(function (r) {
+      var c = carryOf.get(r), keep = [];
+      c.unknown.forEach(function (id) { if (byId[id]) c.ids.push(byId[id]); else keep.push(id); });
+      c.unknown = keep;
+    });
+    syncCarries();
   }
   function syncSections() {
     $("contact-fields").hidden = !$("f-contact-on").checked;
@@ -303,6 +477,8 @@
     });
     rows("recipient").forEach(function (row) { idx[row.dataset.base] = row.querySelector("[data-sub=address]"); });
     idx["/schedule"] = $("f-sched-json"); idx["/events"] = $("f-sse"); idx["/value"] = $("f-vmethod");
+    rows("stream").forEach(function (row) { var w = row.querySelector("[data-carry=web]"); if (w) idx[row.dataset.base + "/carries"] = w; });
+    idx["/broadcast/mode"] = $("f-mode-web"); idx["/broadcast"] = $("trans-err"); idx["/broadcast/transmissions"] = $("trans-err");
     idx["/streams"] = $("streams-err"); idx["/value/recipients"] = $("recipients-err");
     return idx;
   }
@@ -317,6 +493,10 @@
         out.push({ pointer: ptr, message: "Add at least one stream.", kind: prob.kind });
       } else if (/minItems/.test(prob.message) && ptr === "/value/recipients") {
         out.push({ pointer: ptr, message: "Add at least one recipient.", kind: prob.kind });
+      } else if (/^band \w+ needs \w+/.test(prob.message)) {
+        out.push({ pointer: ptr + "/" + prob.message.split(" ")[3], message: "is required for this band.", kind: prob.kind });
+      } else if (/on_air needs at least one/.test(prob.message)) {
+        out.push({ pointer: "/broadcast/transmissions", message: "Add at least one transmission, or choose Web only.", kind: prob.kind });
       } else out.push(prob);
     });
     return out;
@@ -333,7 +513,7 @@
       if (d) el.setAttribute("aria-describedby", d); else el.removeAttribute("aria-describedby");
     });
     form.querySelectorAll(".err[data-auto]").forEach(function (p) { p.remove(); });
-    ["streams-err", "recipients-err"].forEach(function (id) { $(id).hidden = true; $(id).textContent = ""; });
+    Object.keys(SLOTS).forEach(function (id) { $(id).hidden = true; $(id).textContent = ""; });
   }
   function showInline(el, msg) {
     if (el.classList.contains("err")) { el.hidden = false; el.textContent = (el.textContent ? el.textContent + " " : "") + msg; return; }
@@ -354,7 +534,7 @@
     var all = expand(res.errors.map(function (e) { e.kind = "error"; return e; }).concat((res.warnings || []).map(function (w) { w.kind = "warning"; return w; })));
     all.forEach(function (prob) {
       var el = targetFor(idx, prob), slot = el && el.classList.contains("err");
-      var visible = state.showAll || !el || (slot ? rows(el.id === "streams-err" ? "stream" : "recipient").length > 0 : el.dataset.touched);
+      var visible = state.showAll || !el || (slot ? rows(SLOTS[el.id]).length > 0 : el.dataset.touched);
       if (!visible) { if (prob.kind === "error") hidden++; return; }
       if (el) showInline(el, prob.message === "is required." ? "This is required." : prob.message);
       shown++;
@@ -416,6 +596,7 @@
   function schedule() { clearTimeout(state.timer); state.timer = setTimeout(refresh, 120); }
   var lastText = "";
   function refresh() {
+    rows("trans").forEach(updateLabel); syncCarries();
     var m = build(), text = JSON.stringify(m, null, 2);
     lastText = text;
     $("preview").textContent = text;
@@ -464,6 +645,14 @@
     if (t.id === "f-contact-on") syncSections();
     if (t.id === "f-genre-input") { if (/,/.test(t.value)) commitGenre(); return; }
     if (t.dataset.role === "format") formatChanged(t.closest("[data-row]"));
+    if (t.dataset.role === "band") bandChanged(t.closest("[data-row]"));
+    if (t.name === "broadcast-mode") modeChanged();
+    if (t.dataset.carry) {
+      var c = carryOf.get(t.closest("[data-row]")), key = t.dataset.carry, i;
+      if (key === "web") { c.web = t.checked; if (t.checked) { c.ids = []; c.unknown = []; } }
+      else { i = c.ids.indexOf(key); if (t.checked) { c.web = false; if (i < 0) c.ids.push(key); c.unknown = []; } else if (i >= 0) c.ids.splice(i, 1); }
+      syncCarries();
+    }
     changed();
   });
   form.addEventListener("focusout", function (e) {
@@ -491,6 +680,7 @@
   $("btn-add-stream").addEventListener("click", function () { addRow("stream", null, true); changed(); });
   $("btn-add-social").addEventListener("click", function () { addRow("social", null, true); changed(); });
   $("btn-add-recipient").addEventListener("click", function () { addRow("recipient", null, true); changed(); });
+  $("btn-add-trans").addEventListener("click", function () { addRow("trans", null, true); changed(); });
   $("host-pick").addEventListener("change", renderPublish);
 
   $("btn-download").addEventListener("click", function () {
@@ -579,6 +769,7 @@
   $("draft-note").textContent = restored ? "Your earlier draft was restored from this browser." : "Your draft is saved in this browser as you type.";
   app.hidden = false;
   if (!rows("stream").length) $("streams-empty").hidden = false;
+  $("trans-empty").hidden = rows("trans").length > 0; $("onair-fields").hidden = !airMode(); syncCarries();
   refresh();
   loadWasm();
 })();

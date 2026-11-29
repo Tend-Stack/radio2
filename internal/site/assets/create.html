@@ -72,6 +72,23 @@
 </details>
 
 <details class="card" open>
+<summary><h2>On air</h2></summary>
+<fieldset><legend class="sr-only">On air</legend>
+<p class="section-lead">Is your station also on a radio dial or a digital radio service?</p>
+<div class="check"><input id="f-mode-web" type="radio" name="broadcast-mode" value="web_only" data-ptr="/broadcast/mode" checked><label for="f-mode-web">Web only</label></div>
+<div class="check"><input id="f-mode-air" type="radio" name="broadcast-mode" value="on_air" data-ptr="/broadcast/mode" aria-describedby="f-mode-help"><label for="f-mode-air">Also on air</label></div>
+<p id="f-mode-help" class="help">Choose "Also on air" if you transmit on FM, AM, DAB, HD Radio or similar. Directories then show labels such as "102.7 FM WDNE-FM" and let listeners find you by dial position.</p>
+<datalist id="dl-authority"><option value="us.fcc">United States, FCC</option><option value="ca.crtc">Canada, CRTC</option><option value="ca.ised">Canada, ISED</option><option value="gb.ofcom">United Kingdom, Ofcom</option><option value="mx.ift">Mexico, IFT</option><option value="au.acma">Australia, ACMA</option></datalist>
+<div id="onair-fields" hidden>
+<ol id="transmissions" class="rows" aria-label="Transmissions"></ol>
+<p id="trans-empty" class="empty" hidden>No transmissions yet. Add the first one, for example your FM signal.</p>
+<p class="actions"><button type="button" id="btn-add-trans" class="btn">Add a transmission</button></p>
+<p id="trans-err" class="err" hidden></p>
+</div>
+</fieldset>
+</details>
+
+<details class="card" open>
 <summary><h2>Streams</h2></summary>
 <fieldset><legend class="sr-only">Streams</legend>
 <p class="section-lead">The audio players will play. Add at least one.</p>
@@ -229,6 +246,10 @@
 <div class="field"><label for="s-sr-@">Sample rate (Hz)</label><input id="s-sr-@" type="number" min="1" step="1" data-sub="sampleRate" placeholder="48000"></div>
 <div class="field"><label for="s-ch-@">Channels</label><input id="s-ch-@" type="number" min="1" max="8" step="1" data-sub="channels" placeholder="2"></div>
 </div>
+<fieldset class="carries"><legend>This stream carries</legend>
+<div class="carry-list"></div>
+<p class="help">Tick every transmission this stream is the live feed of, or "Web only" if it is for the internet alone.</p>
+</fieldset>
 <div class="check"><input id="s-def-@" type="radio" name="default-stream" data-role="default"><label for="s-def-@">Default stream</label></div>
 <div class="row-tools" role="group" aria-label="Arrange this stream">
 <button type="button" class="btn small" data-act="up">Move up</button>
@@ -257,5 +278,57 @@
 <div class="field narrow"><label for="r-split-@">Split (shares)</label><input id="r-split-@" type="number" min="0" step="1" data-sub="split" placeholder="90" aria-describedby="r-splithelp-@"></div>
 <p id="r-splithelp-@" class="help split-help"></p>
 <div class="row-tools"><button type="button" class="btn small danger" data-act="remove">Remove</button></div>
+</fieldset></li>
+</template>
+
+<template id="tpl-trans">
+<li class="row" data-row="trans"><fieldset><legend>Transmission <span class="n"></span></legend>
+<div class="field"><label for="t-band-@">Band</label>
+<select id="t-band-@" data-sub="band" data-role="band">
+<option value="fm">FM</option><option value="am">AM / medium wave</option><option value="lw">Long wave</option><option value="sw">Short wave</option>
+<option value="hd_fm">HD Radio on FM</option><option value="hd_am">HD Radio on AM</option>
+<option value="dab">DAB</option><option value="dab_plus">DAB+</option><option value="drm">DRM</option><option value="drm_plus">DRM+</option>
+<option value="satellite">Satellite</option><option value="cable">Cable</option><option value="dtv">Digital TV audio</option>
+</select></div>
+<p class="help label-line">Shown to listeners as: <strong class="label-preview"></strong></p>
+<div class="grid2">
+<div class="field" data-bands="fm hd_fm drm_plus"><label for="t-mhz-@">Frequency (MHz)</label><input id="t-mhz-@" type="number" step="any" inputmode="decimal" data-sub="frequencyMhz" placeholder="102.7"></div>
+<div class="field" data-bands="am lw sw hd_am drm"><label for="t-khz-@">Frequency (kHz)</label><input id="t-khz-@" type="number" step="any" inputmode="decimal" data-sub="frequencyKhz" placeholder="1060"></div>
+<div class="field" data-bands="hd_fm hd_am"><label for="t-sub-@">HD subchannel (1 to 8)</label><input id="t-sub-@" type="number" min="1" max="8" step="1" data-sub="subchannel" placeholder="1"></div>
+<div class="field" data-bands="dab dab_plus"><label for="t-block-@">DAB block</label><input id="t-block-@" type="text" data-sub="block" maxlength="3" placeholder="11B" autocapitalize="characters" spellcheck="false"></div>
+<div class="field" data-bands="satellite cable dtv"><label for="t-chan-@">Channel</label><input id="t-chan-@" type="text" data-sub="channel" placeholder="23" autocapitalize="off" spellcheck="false"></div>
+<div class="field" data-bands="satellite cable dtv"><label for="t-prov-@">Provider</label><input id="t-prov-@" type="text" data-sub="provider" placeholder="SiriusXM"></div>
+<div class="field"><label for="t-call-@">Call sign</label><input id="t-call-@" type="text" data-sub="callSign" maxlength="16" placeholder="WDNE-FM" autocapitalize="characters" spellcheck="false"></div>
+<div class="field"><label for="t-lic-@">Licensed name</label><input id="t-lic-@" type="text" data-sub="licensedName" maxlength="120" placeholder="Harbourside Radio" aria-describedby="t-callhelp-@"></div>
+</div>
+<p id="t-callhelp-@" class="help">Give the call sign as issued. Where your country issues none, give the name as licensed.</p>
+<div class="grid2" data-bands="fm">
+<div class="field"><label for="t-pi-@">RDS PI code</label><input id="t-pi-@" type="text" data-sub="rds/pi" maxlength="4" placeholder="B2C4" autocapitalize="characters" spellcheck="false"></div>
+<div class="field"><label for="t-ps-@">RDS PS name</label><input id="t-ps-@" type="text" data-sub="rds/ps" maxlength="8" placeholder="DUNE FM"></div>
+</div>
+<div class="grid2" data-bands="dab dab_plus">
+<div class="field"><label for="t-sid-@">Service ID</label><input id="t-sid-@" type="text" data-sub="serviceId" maxlength="8" placeholder="C4A2" autocapitalize="characters" spellcheck="false"></div>
+<div class="field"><label for="t-eid-@">Ensemble ID</label><input id="t-eid-@" type="text" data-sub="ensembleId" maxlength="4" placeholder="C1B7" autocapitalize="characters" spellcheck="false"></div>
+</div>
+<div class="field narrow" data-bands="fm dab dab_plus"><label for="t-ecc-@">Extended country code</label><input id="t-ecc-@" type="text" data-sub="ecc" maxlength="2" placeholder="A0" autocapitalize="characters" spellcheck="false"></div>
+<h4 class="sub">Area served</h4>
+<div class="grid3">
+<div class="field"><label for="t-city-@">City</label><input id="t-city-@" type="text" data-sub="area/city" placeholder="Fairport Harbor"></div>
+<div class="field"><label for="t-region-@">Region</label><input id="t-region-@" type="text" data-sub="area/region" placeholder="OH"></div>
+<div class="field"><label for="t-country-@">Country</label><input id="t-country-@" type="text" data-sub="area/country" maxlength="2" placeholder="US" autocapitalize="characters" spellcheck="false"></div>
+</div>
+<div class="field"><label for="t-cnote-@">Coverage note</label><input id="t-cnote-@" type="text" data-sub="coverage/note" maxlength="300" placeholder="Lake County and eastern Cuyahoga County"></div>
+<div class="field"><label for="t-curl-@">Coverage map URL</label><input id="t-curl-@" type="url" inputmode="url" data-sub="coverage/url" placeholder="https://dune.example.com/coverage"></div>
+<h4 class="sub">Regulator identifier <span class="opt">optional</span></h4>
+<div class="grid3">
+<div class="field"><label for="t-auth-@">Authority</label><input id="t-auth-@" type="text" list="dl-authority" data-sub="regulatorIds/0/authority" placeholder="us.fcc" autocapitalize="off" spellcheck="false"></div>
+<div class="field"><label for="t-kind-@">Kind</label><input id="t-kind-@" type="text" data-sub="regulatorIds/0/kind" placeholder="facility_id" autocapitalize="off" spellcheck="false"></div>
+<div class="field"><label for="t-rid-@">Identifier</label><input id="t-rid-@" type="text" data-sub="regulatorIds/0/id" placeholder="123456" spellcheck="false"></div>
+</div>
+<div class="row-tools" role="group" aria-label="Arrange this transmission">
+<button type="button" class="btn small" data-act="up">Move up</button>
+<button type="button" class="btn small" data-act="down">Move down</button>
+<button type="button" class="btn small danger" data-act="remove">Remove</button>
+</div>
 </fieldset></li>
 </template>

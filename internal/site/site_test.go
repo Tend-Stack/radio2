@@ -349,7 +349,7 @@ func checkCreator(t *testing.T, out string) {
 		t.Errorf("validate.wasm is not a WebAssembly module of plausible size (%d bytes)", len(wasm))
 	}
 	page := readFile(t, filepath.Join(out, "create/index.html"))
-	for _, want := range []string{"script-src 'self' 'wasm-unsafe-eval'", "connect-src 'self'", `src="../assets/create.js"`, `src="../assets/wasm_exec.js"`, `data-wasm="../assets/validate.wasm"`, `id="btn-download"`, `id="publish"`, "<noscript>", `href="../examples/files/manifest-full.json"`, `aria-current="page"`} {
+	for _, want := range []string{"script-src 'self' 'wasm-unsafe-eval'", "connect-src 'self'", `src="../assets/create.js"`, `src="../assets/wasm_exec.js"`, `data-wasm="../assets/validate.wasm"`, `id="btn-download"`, `id="publish"`, `id="f-mode-air"`, `id="tpl-trans"`, `id="transmissions"`, "<noscript>", `href="../examples/files/manifest-full.json"`, `aria-current="page"`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("create page lacks %q", want)
 		}
