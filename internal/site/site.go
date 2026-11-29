@@ -271,30 +271,43 @@ func (b *builder) schemaPages() error {
 		}
 		list = append(list, Schema{File: filepath.Base(f), Title: meta.Title, ID: meta.ID, Description: meta.Description})
 	}
-	var sb strings.Builder
-	sb.WriteString("<h1>Schemas</h1>\n<p>The JSON Schema files for Radio 2.0 v0.2.3 (draft). Their <code>$id</code> URLs resolve to the copies on this site.</p>\n")
-	if len(list) == 0 {
-		sb.WriteString("<p>No schema files have been published yet.</p>\n")
-	} else {
-		sb.WriteString("<ul class=\"cards\">\n")
-		for _, s := range list {
-			title := s.Title
-			if title == "" {
-				title = s.File
+	body := func(prefix string) string {
+		var sb strings.Builder
+		sb.WriteString("<h1>Schemas</h1>\n<p>The JSON Schema files for Radio 2.0 v0.2.3 (draft). Their <code>$id</code> URLs resolve to the copies on this site.</p>\n")
+		if len(list) == 0 {
+			sb.WriteString("<p>No schema files have been published yet.</p>\n")
+		} else {
+			sb.WriteString("<ul class=\"cards\">\n")
+			for _, s := range list {
+				title := s.Title
+				if title == "" {
+					title = s.File
+				}
+				fmt.Fprintf(&sb, "<li><h2><a href=\"%s%s\">%s</a></h2>\n", prefix, template.HTMLEscapeString(s.File), template.HTMLEscapeString(title))
+				fmt.Fprintf(&sb, "<p><code>%s</code></p>\n", template.HTMLEscapeString(s.File))
+				if s.Description != "" {
+					fmt.Fprintf(&sb, "<p>%s</p>\n", template.HTMLEscapeString(s.Description))
+				}
+				if s.ID != "" {
+					fmt.Fprintf(&sb, "<p class=\"meta\"><span>$id</span> <code>%s</code></p>\n", template.HTMLEscapeString(s.ID))
+				}
+				sb.WriteString("</li>\n")
 			}
-			fmt.Fprintf(&sb, "<li><h2><a href=\"%s/%s\">%s</a></h2>\n", "../schema/"+SchemaVersion, template.HTMLEscapeString(s.File), template.HTMLEscapeString(title))
-			fmt.Fprintf(&sb, "<p><code>%s</code></p>\n", template.HTMLEscapeString(s.File))
-			if s.Description != "" {
-				fmt.Fprintf(&sb, "<p>%s</p>\n", template.HTMLEscapeString(s.Description))
-			}
-			if s.ID != "" {
-				fmt.Fprintf(&sb, "<p class=\"meta\"><span>$id</span> <code>%s</code></p>\n", template.HTMLEscapeString(s.ID))
-			}
-			sb.WriteString("</li>\n")
+			sb.WriteString("</ul>\n")
 		}
-		sb.WriteString("</ul>\n")
+		return sb.String()
 	}
-	return b.write("schemas/", Page{Title: "Schemas", Description: "JSON Schema files for Radio 2.0 v0.2.3 draft.", Nav: "schemas", Body: template.HTML(sb.String())})
+	desc := "JSON Schema files for Radio 2.0 v0.2.3 draft."
+	for _, pg := range []struct{ path, prefix string }{
+		{"schemas/", "../schema/" + SchemaVersion + "/"},
+		{"schema/" + SchemaVersion + "/", ""},
+		{"schema/", SchemaVersion + "/"},
+	} {
+		if err := b.write(pg.path, Page{Title: "Schemas", Description: desc, Nav: "schemas", Body: template.HTML(body(pg.prefix))}); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (b *builder) examplePages() error {
