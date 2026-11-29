@@ -34,7 +34,7 @@ jobs:
       - run: cp coming-soon/CNAME coming-soon/.nojekyll public/
         working-directory: site
       - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site/public
       - id: deployment
