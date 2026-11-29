@@ -693,7 +693,7 @@
     t.dataset.touched = "1";
     if (t.id === "f-homepage" && !state.urlTouched) $("f-manifesturl").value = suggestedUrl();
     if (t.id === "f-manifesturl") { state.urlTouched = t.value.trim() !== "" && t.value.trim() !== suggestedUrl(); syncSections(); }
-    if (t.id === "f-country") t.value = t.value.toUpperCase();
+    if (t.id === "f-country" || t.id === "f-addr-country") t.value = t.value.toUpperCase();
     if (t.id === "f-contact-on") syncSections();
     if (t.id === "f-genre-input") { if (/,/.test(t.value)) commitGenre(); return; }
     if (t.dataset.role === "format") formatChanged(t.closest("[data-row]"));
