@@ -76,14 +76,28 @@
         "phone": { "type": "string", "maxLength": 40 },
         "whatsapp": { "type": "string", "maxLength": 40 },
         "requestsUrl": { "type": "string", "format": "uri", "maxLength": 2000 },
+        "address": {
+          "type": "object",
+          "description": "A postal address for display and contact. At least one of street, locality or country.",
+          "additionalProperties": false,
+          "properties": {
+            "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+            "street": { "type": "string", "minLength": 1, "maxLength": 300 },
+            "locality": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "region": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "postalCode": { "type": "string", "minLength": 1, "maxLength": 20 },
+            "country": { "type": "string", "pattern": "^[A-Z]{2}$" }
+          }
+        },
         "social": {
           "type": "array",
-          "maxItems": 20,
+          "maxItems": 30,
           "items": {
             "type": "object",
             "required": ["url"],
             "additionalProperties": false,
             "properties": {
+              "platform": { "type": "string", "pattern": "^[a-z0-9_]{1,30}$" },
               "label": { "type": "string", "maxLength": 60 },
               "url": { "type": "string", "format": "uri", "maxLength": 2000 }
             }

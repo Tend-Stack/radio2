@@ -85,6 +85,9 @@ var invalid = map[string]struct{ ptr, rule string }{
 	"manifest--web-only-with-transmissions":  {"/broadcast/transmissions", "broadcast-mode"},
 	"manifest--on-air-without-transmissions": {"/broadcast/transmissions", "broadcast-mode"},
 	"manifest--transmission-id-web":          {"/broadcast/transmissions/0/id", "unique-id"},
+	"manifest--address-country-bad":          {"/contact/address/country", "schema"},
+	"manifest--address-empty":                {"/contact/address", "address-empty"},
+	"manifest--social-platform-bad":          {"/contact/social/0/platform", "schema"},
 	"event--heartbeat-with-id":               {"", "schema"},
 	"event--now-playing-missing-item":        {"", "schema"},
 	"event--unknown-type":                    {"/type", "schema"},
@@ -324,5 +327,38 @@ func TestOnAirStreamsWin(t *testing.T) {
 	}
 	if _, web := m.StreamCarries(&m.Streams[0]); !web {
 		t.Error("carries [web] is internet-only")
+	}
+}
+
+func TestContactAddressAndPlatforms(t *testing.T) {
+	m, err := Parse(read(t, "../examples/manifest-full.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := m.Contact.Address
+	if a == nil || a.Label != "Studio" || a.Street != "100 Harbor Street\nSuite 2" || a.Country != "US" {
+		t.Errorf("address: %+v", a)
+	}
+	if len(m.Contact.Social) != 4 || m.Contact.Social[1].Platform != "instagram" || !KnownPlatform("instagram") {
+		t.Errorf("social: %+v", m.Contact.Social)
+	}
+	// An unknown, well-formed token is allowed for forward compatibility.
+	doc := strings.Replace(string(read(t, "../examples/manifest-full.json")), `"platform": "mixcloud"`, `"platform": "newnet_2030"`, 1)
+	if rep := Validate([]byte(doc), Options{}); !rep.OK() {
+		t.Errorf("unknown platform token refused: %v", rep.Problems)
+	}
+	if KnownPlatform("newnet_2030") {
+		t.Error("newnet_2030 is not a recommended token")
+	}
+	for _, c := range []struct {
+		l    SocialLink
+		want string
+	}{
+		{SocialLink{Label: "Fediverse", URL: "https://social.example.net/@x"}, "Fediverse"},
+		{SocialLink{URL: "https://www.newnet.example/radio"}, "newnet.example"},
+	} {
+		if got := c.l.DisplayName(); got != c.want {
+			t.Errorf("DisplayName() = %q, want %q", got, c.want)
+		}
 	}
 }

@@ -1,6 +1,6 @@
 # Radio 2.0 Station Manifest
 
-- **Version:** 0.2.2-draft. Manifests still declare `"specVersion": "0.2"`; draft revisions of 0.2 change no wire format.
+- **Version:** 0.2.3-draft. Manifests still declare `"specVersion": "0.2"`; draft revisions of 0.2 change no wire format.
 - **Status:** working draft, open for comment; not stable.
 - **Licence:** MIT.
 - **Name:** Radio 2.0. Home: <https://radio2.org>.
@@ -214,7 +214,11 @@ A reconnecting consumer sends the last `id` it received in `Last-Event-ID`. The 
 
 ## 7. Contact
 
-All members are OPTIONAL and opt-in: a publisher MUST NOT fill them from account or billing data, and MUST publish only what the station chose to make public. `email`, `phone` (E.164 RECOMMENDED), `whatsapp`, `requestsUrl` (a page for song requests or shout-outs) and `social` (a list of `{label, url}`).
+All members are OPTIONAL and opt-in: a publisher MUST NOT fill them from account or billing data, and MUST publish only what the station chose to make public. `email`, `phone` (E.164 RECOMMENDED), `whatsapp`, `requestsUrl` (a page for song requests or shout-outs), `address` and `social`.
+
+**`address`** is a postal address: OPTIONAL `label` (up to 60 characters, for example "Studio"), `street` (up to 300 characters, lines separated by `\n`), `locality` (the city or town), `region`, `postalCode` and `country` (ISO 3166-1 alpha-2). When `address` is present it MUST have at least one of `street`, `locality` or `country`. The address is for display and contact only: consumers MUST NOT use it to rank stations by location or to verify them. The places a station serves are the `area` of its transmissions (section 2.6); its home is `location` (section 2.2).
+
+**`social`** lists up to 30 pages as `{platform, label, url}`; only `url` is REQUIRED. `platform` is a lower-case token matching `^[a-z0-9_]{1,30}$`. These tokens are RECOMMENDED: `facebook`, `instagram`, `x`, `threads`, `tiktok`, `youtube`, `bluesky`, `mastodon`, `linkedin`, `snapchat`, `telegram`, `whatsapp_channel`, `discord`, `twitch`, `spotify`, `apple_podcasts`, `soundcloud`, `mixcloud`, `website` and `other`. Other tokens are allowed so new platforms need no new version. Players and directories SHOULD show a platform's own name and icon when they know the token; otherwise they show `label`, and without one the host of `url`.
 
 ## 8. Listener support (value for value)
 

@@ -1,5 +1,10 @@
 # Changes from the 1.1.0 draft
 
+## v0.2.3-draft
+
+- **Postal address (7):** `contact.address` with `label`, `street`, `locality`, `region`, `postalCode` and `country`, opt-in like every contact member, needing at least one of street, locality or country; for display and contact only, never for ranking or verification.
+- **Social platforms (7):** `contact.social[].platform`, a lower-case token with a RECOMMENDED list of 20 that stays open for new platforms, with a fallback to `label` and then the URL host; `social` now holds up to 30 links.
+
 ## v0.2.2-draft
 
 - **Over the air (2.6):** an optional `broadcast` object with `mode` (`on_air` or `web_only`), stated explicitly so directories filter instead of inferring from absence.

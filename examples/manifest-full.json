@@ -85,8 +85,19 @@
   "contact": {
     "email": "studio@dune.example.com",
     "requestsUrl": "https://dune.example.com/request",
+    "address": {
+      "label": "Studio",
+      "street": "100 Harbor Street\nSuite 2",
+      "locality": "Fairport Harbor",
+      "region": "OH",
+      "postalCode": "44077",
+      "country": "US"
+    },
     "social": [
-      { "label": "Fediverse", "url": "https://social.example.net/@dunefm" }
+      { "platform": "mastodon", "label": "Fediverse", "url": "https://social.example.net/@dunefm" },
+      { "platform": "instagram", "url": "https://www.instagram.com/dunefm.example" },
+      { "platform": "youtube", "url": "https://www.youtube.com/@dunefm.example" },
+      { "platform": "mixcloud", "url": "https://www.mixcloud.com/dunefm-example/" }
     ]
   },
   "value": {

@@ -204,6 +204,9 @@ func ValidateManifest(m *Manifest, opt Options) Report {
 		checkValue(&rep, "/value", m.Value)
 	}
 	if m.Contact != nil {
+		if a := m.Contact.Address; a != nil && a.Street == "" && a.Locality == "" && a.Country == "" {
+			rep.errorf("/contact/address", "address-empty", "needs at least one of street, locality or country (section 7)")
+		}
 		for i, s := range m.Contact.Social {
 			checkURL(fmt.Sprintf("/contact/social/%d/url", i), s.URL, false)
 		}

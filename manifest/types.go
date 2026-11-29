@@ -7,7 +7,11 @@
 // schema cannot express; Normalize applies the spec's defaults.
 package manifest
 
-import "time"
+import (
+	"net/url"
+	"strings"
+	"time"
+)
 
 // SpecVersion is the value of the specVersion member this package implements.
 const SpecVersion = "0.2"
@@ -111,13 +115,55 @@ type Contact struct {
 	Phone       string       `json:"phone,omitempty"`
 	WhatsApp    string       `json:"whatsapp,omitempty"`
 	RequestsURL string       `json:"requestsUrl,omitempty"`
+	Address     *Address     `json:"address,omitempty"`
 	Social      []SocialLink `json:"social,omitempty"`
 }
 
-// SocialLink is one entry of contact.social.
+// Address is contact.address: a postal address for display and contact only,
+// never for ranking or verification (section 7). Street lines are separated
+// by "\n".
+type Address struct {
+	Label      string `json:"label,omitempty"`
+	Street     string `json:"street,omitempty"`
+	Locality   string `json:"locality,omitempty"`
+	Region     string `json:"region,omitempty"`
+	PostalCode string `json:"postalCode,omitempty"`
+	Country    string `json:"country,omitempty"`
+}
+
+// SocialLink is one entry of contact.social. Platform is a token such as
+// "instagram" (see Platforms); unknown tokens are allowed.
 type SocialLink struct {
-	Label string `json:"label,omitempty"`
-	URL   string `json:"url"`
+	Platform string `json:"platform,omitempty"`
+	Label    string `json:"label,omitempty"`
+	URL      string `json:"url"`
+}
+
+// Platforms are the RECOMMENDED contact.social platform tokens (section 7).
+var Platforms = []string{"facebook", "instagram", "x", "threads", "tiktok", "youtube", "bluesky", "mastodon",
+	"linkedin", "snapchat", "telegram", "whatsapp_channel", "discord", "twitch", "spotify", "apple_podcasts",
+	"soundcloud", "mixcloud", "website", "other"}
+
+// KnownPlatform reports whether token is one of Platforms.
+func KnownPlatform(token string) bool {
+	for _, p := range Platforms {
+		if p == token {
+			return true
+		}
+	}
+	return false
+}
+
+// DisplayName is what a consumer shows for the link when it does not know the
+// platform: the label, else the URL's host (section 7).
+func (l SocialLink) DisplayName() string {
+	if l.Label != "" {
+		return l.Label
+	}
+	if u, err := url.Parse(l.URL); err == nil && u.Host != "" {
+		return strings.TrimPrefix(u.Hostname(), "www.")
+	}
+	return l.URL
 }
 
 // Value is the listener-support block (section 8.1).
