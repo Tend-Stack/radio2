@@ -99,7 +99,7 @@ lockup lk-s-dark  s $ORANGE_DK '#f4f2ee' stacked-dark '.9 .72 4'
 # ---- 3. Badges (PNG only, 1x and 2x) -------------------------------------
 badge() { # $1 family(station|works) $2 style $3 size(160|240)
   local label main="Radio 2.0" bg border fg mk fgl mx=""
-  case $1 in station) label="This station is on";; works) label="Works with";; esac
+  case $1 in station) label="";; works) label="Works with";; esac
   case $2 in
     light)  bg=$PAPER;  border=$INK;     fg=$INK;       fgl=$MUTED;   mk=$ORANGE;;
     dark)   bg=$NIGHT;  border='#4a4744'; fg='#f4f2ee'; fgl='#b9b4ac'; mk=$ORANGE_DK; mx='.9 .72 4';;
@@ -108,10 +108,16 @@ badge() { # $1 family(station|works) $2 style $3 size(160|240)
   local W H R MK LS MS PAD GAP LB
   if [ "$3" = 240 ]; then W=240 H=72 R=14 MK=54 LS=12 MS=27 PAD=15 GAP=11 LB=3
   else W=160 H=48 R=10 MK=36 LS=9 MS=18 PAD=10 GAP=8 LB=2; fi
+  # The station badge has no label line: mark and name only, centred.
+  local labelhtml="<span style=\"font-size:${LS}px;font-weight:600;color:$fgl;line-height:1;letter-spacing:.01em\">$label</span>" jc=flex-start
+  if [ "$1" = station ]; then
+    labelhtml=""; jc=center
+    if [ "$3" = 240 ]; then MK=52 MS=32 PAD=14; else MK=34 MS=21 PAD=10; fi
+  fi
   cat <<H | render "b-$1-$2-$3" $W $H 8
-<div style="box-sizing:border-box;width:${W}px;height:${H}px;border-radius:${R}px;background:$bg;border:1px solid $border;display:flex;align-items:center;gap:${GAP}px;padding:0 ${PAD}px 0 ${PAD}px">
+<div style="box-sizing:border-box;width:${W}px;height:${H}px;border-radius:${R}px;background:$bg;border:1px solid $border;display:flex;align-items:center;justify-content:$jc;gap:${GAP}px;padding:0 ${PAD}px 0 ${PAD}px">
 $(mark_html "$mk" $MK $mx)
-<div style="display:flex;flex-direction:column;justify-content:center;gap:${LB}px;white-space:nowrap"><span style="font-size:${LS}px;font-weight:600;color:$fgl;line-height:1;letter-spacing:.01em">$label</span><span style="font-size:${MS}px;color:$fg;line-height:1;letter-spacing:-.02em">$main</span></div>
+<div style="display:flex;flex-direction:column;justify-content:center;gap:${LB}px;white-space:nowrap">$labelhtml<span style="font-size:${MS}px;color:$fg;line-height:1;letter-spacing:-.02em">$main</span></div>
 </div>
 H
   scale "b-$1-$2-$3" "$OUT/badges/radio2-badge-$1-$2-$3.png" $W $H
@@ -145,20 +151,20 @@ H
 
 banner b728 728 90 radio2-banner-728x90.png <<H
 <div style="position:absolute;left:0;top:0;bottom:0;width:6px;background:$ORANGE"></div>
-<div style="position:absolute;left:28px;top:0;height:90px;display:flex;align-items:center;gap:16px">$(mark_html $ORANGE 58)<div><div style="font-size:26px;letter-spacing:-.02em;line-height:1.1">This station is on Radio 2.0</div><div style="font-size:15px;font-weight:600;color:$MUTED;margin-top:4px">One open file says who we are and what is playing.</div></div></div>
+<div style="position:absolute;left:28px;top:0;height:90px;display:flex;align-items:center;gap:16px">$(mark_html $ORANGE 58)<div><div style="font-size:26px;letter-spacing:-.02em;line-height:1.1">Now on Radio 2.0</div><div style="font-size:15px;font-weight:600;color:$MUTED;margin-top:4px">One open file says who we are and what is playing.</div></div></div>
 <div style="position:absolute;right:22px;top:25px;height:40px;padding:0 18px;border-radius:20px;background:$ORANGE;color:#fff;font-size:16px;line-height:40px">radio2.org</div>
 H
 
 banner b300 300 250 radio2-banner-300x250.png <<H
 <div style="position:absolute;left:0;top:0;right:0;height:6px;background:$ORANGE"></div>
-<div style="position:absolute;left:0;right:0;top:22px;display:flex;flex-direction:column;align-items:center;gap:10px">$(mark_html $ORANGE 84)<div style="font-size:28px;letter-spacing:-.02em">Radio 2.0</div><div style="font-size:14px;font-weight:600;color:$MUTED">This station is on Radio 2.0</div></div>
+<div style="position:absolute;left:0;right:0;top:22px;display:flex;flex-direction:column;align-items:center;gap:10px">$(mark_html $ORANGE 84)<div style="font-size:28px;letter-spacing:-.02em">Radio 2.0</div><div style="font-size:14px;font-weight:600;color:$MUTED">An open standard for internet radio</div></div>
 <div style="position:absolute;left:50%;bottom:18px;transform:translateX(-50%);height:36px;padding:0 20px;border-radius:18px;background:$ORANGE;color:#fff;font-size:15px;line-height:36px;white-space:nowrap">radio2.org</div>
 H
 
 banner b160 160 600 radio2-banner-160x600.png <<H
 <div style="position:absolute;left:0;top:0;right:0;height:6px;background:$ORANGE"></div>
 $(ghost "left:-60px;bottom:-40px" 300)
-<div style="position:absolute;left:0;right:0;top:70px;display:flex;flex-direction:column;align-items:center;gap:20px">$(mark_html $ORANGE 100)<div style="font-size:30px;letter-spacing:-.02em;line-height:1">Radio 2.0</div><div style="width:124px;text-align:center;font-size:15px;font-weight:600;color:$MUTED;line-height:1.35">This station is on Radio 2.0</div></div>
+<div style="position:absolute;left:0;right:0;top:70px;display:flex;flex-direction:column;align-items:center;gap:20px">$(mark_html $ORANGE 100)<div style="font-size:30px;letter-spacing:-.02em;line-height:1">Radio 2.0</div><div style="width:124px;text-align:center;font-size:15px;font-weight:600;color:$MUTED;line-height:1.35">An open standard for internet radio</div></div>
 <div style="position:absolute;left:50%;top:420px;transform:translateX(-50%);height:36px;padding:0 18px;border-radius:18px;background:$ORANGE;color:#fff;font-size:14px;line-height:36px">radio2.org</div>
 H
 

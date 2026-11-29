@@ -42,7 +42,7 @@ var (
 		{"stacked-dark", "Stacked, for dark backgrounds", 240, 240},
 	}
 	badgeFamilies = []struct{ Key, Title, Alt string }{
-		{"station", "Radio 2.0 station", "This station is on Radio 2.0"},
+		{"station", "Radio 2.0 (for stations)", "Radio 2.0"},
 		{"works", "Works with Radio 2.0", "Works with Radio 2.0"},
 	}
 	badgeStyles = []struct{ Key, Label string }{{"light", "Light"}, {"dark", "Dark"}, {"orange", "Brand orange"}}
@@ -121,7 +121,7 @@ of the code and specification.
 
 mark/     the mark: colour, black, white, app icon (SVG, PNG 64 to 512)
 lockups/  mark and name, horizontal and stacked (PNG, 1x and 2x)
-badges/   "This station is on Radio 2.0" and "Works with Radio 2.0" (PNG, 1x and 2x)
+badges/   "Radio 2.0" (a station that publishes a valid station file) and "Works with Radio 2.0" (PNG, 1x and 2x)
 banners/  link share, web banners, social header, avatar, story (PNG)
 `
 
@@ -212,7 +212,7 @@ func brandBody() string {
 	w(`<section class="brand-hero">
 <h1>Show your station is on Radio 2.0</h1>
 <p class="lead">Logos, badges and banners for stations, apps and directories that use Radio 2.0. Free to use, ready to download, and easy to add to your site.</p>
-<p class="hero-badges"><img src="%s" width="240" height="72" alt="This station is on Radio 2.0"> <img src="%s" width="240" height="72" alt="Works with Radio 2.0"></p>
+<p class="hero-badges"><img src="%s" width="240" height="72" alt="Radio 2.0"> <img src="%s" width="240" height="72" alt="Works with Radio 2.0"></p>
 <p class="hero-links"><a class="button" href="%s" download>Download the whole kit (zip)</a> <a href="#badges">Get a badge</a> <a href="#guidelines">Read the guidelines</a></p>
 </section>
 `, hesc(badgeFile("station", "orange", 240, true)), hesc(badgeFile("works", "dark", 240, true)), BrandZip)
@@ -220,7 +220,7 @@ func brandBody() string {
 	// Badges
 	w(`<h2 id="badges">Badges <a class="anchor" href="#badges" aria-label="Link to this section">#</a></h2>
 <p>Two badges, three styles each, in two sizes. Choose the style that looks best on your page. Every badge comes as a PNG at 1x and 2x; the 2x file is the one to embed, because it stays sharp on high-density screens.</p>
-<ul class="toolbar"><li><strong>Radio 2.0 station</strong>: for stations that publish a manifest.</li><li><strong>Works with Radio 2.0</strong>: for apps and directories that read manifests.</li></ul>
+<ul class="toolbar"><li><strong>Radio 2.0</strong>: the badge that says a station publishes a valid Radio 2.0 station file.</li><li><strong>Works with Radio 2.0</strong>: for apps and directories that read manifests.</li></ul>
 `)
 	for _, f := range badgeFamilies {
 		w("<h3 id=\"badge-%s\">%s</h3>\n<div class=\"badge-grid\">\n", f.Key, hesc(f.Title))
