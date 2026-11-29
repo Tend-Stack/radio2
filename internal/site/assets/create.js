@@ -25,7 +25,7 @@
   var BASE_OF = { stream: "/streams", social: "/contact/social", recipient: "/value/recipients", trans: "/broadcast/transmissions" };
   var NAMES = { stream: "Stream", social: "Link", recipient: "Recipient", trans: "Transmission" };
   var ADD_BTN = { stream: "btn-add-stream", social: "btn-add-social", recipient: "btn-add-recipient", trans: "btn-add-trans" };
-  var SLOTS = { "streams-err": "stream", "recipients-err": "recipient", "trans-err": "trans" };
+  var SLOTS = { "streams-err": "stream", "recipients-err": "recipient", "trans-err": "trans", "address-err": "address" };
   var BAND_NAMES = { fm: "FM", am: "AM", lw: "LW", sw: "SW", hd_fm: "HD Radio", hd_am: "HD Radio", dab: "DAB", dab_plus: "DAB+", drm: "DRM", drm_plus: "DRM+", satellite: "Satellite", cable: "Cable", dtv: "Digital TV" };
   // Members each band uses (spec section 2.6); the form shows only these.
   var BAND_FIELDS = {
@@ -93,6 +93,7 @@
       carryOf.set(row, { web: !air, ids: air ? allTrans() : [], unknown: [] });
       fillStream(row, data || {});
     } else if (kind === "trans") fillTrans(row, data || {});
+    else if (kind === "social") fillSocial(row, data || {});
     else if (data) fillSimple(row, data);
     if (kind === "stream" && !data && !document.querySelector("[data-role=default]:checked")) row.querySelector("[data-role=default]").checked = true;
     if (kind === "trans" && !data) addToStreams(row.dataset.uid);
@@ -107,6 +108,7 @@
       row.querySelector(".n").textContent = i + 1;
     });
     if (kind === "stream") $("streams-empty").hidden = list.length > 0;
+    if (kind === "social") $("social-empty").hidden = list.length > 0;
     if (kind === "recipient") splitInfo();
     if (kind === "trans") { $("trans-empty").hidden = list.length > 0; syncCarries(); }
   }
@@ -119,6 +121,41 @@
       if (c.ids.indexOf(uid) < 0) c.ids.push(uid);
     });
   }
+  var PLATFORMS = {
+    facebook: "https://facebook.com/yourstation", instagram: "https://instagram.com/yourstation", x: "https://x.com/yourstation", threads: "https://threads.net/@yourstation",
+    tiktok: "https://tiktok.com/@yourstation", youtube: "https://youtube.com/@yourstation", bluesky: "https://bsky.app/profile/yourstation.bsky.social", mastodon: "https://mastodon.social/@yourstation",
+    linkedin: "https://linkedin.com/company/yourstation", snapchat: "https://snapchat.com/add/yourstation", telegram: "https://t.me/yourstation", whatsapp_channel: "https://whatsapp.com/channel/yourchannel",
+    discord: "https://discord.gg/yourinvite", twitch: "https://twitch.tv/yourstation", spotify: "https://open.spotify.com/show/yourshow", apple_podcasts: "https://podcasts.apple.com/podcast/yourshow",
+    soundcloud: "https://soundcloud.com/yourstation", mixcloud: "https://mixcloud.com/yourstation", website: "https://yourstation.example.com", other: "https://example.com/yourstation"
+  };
+  // Host suffix -> platform. Mastodon-style /@user URLs are not guessed: any server can host one.
+  var HOSTS = { "instagram.com": "instagram", "x.com": "x", "twitter.com": "x", "facebook.com": "facebook", "fb.com": "facebook", "tiktok.com": "tiktok", "youtube.com": "youtube", "youtu.be": "youtube", "bsky.app": "bluesky", "threads.net": "threads", "threads.com": "threads", "t.me": "telegram", "discord.gg": "discord", "discord.com": "discord", "twitch.tv": "twitch", "open.spotify.com": "spotify", "podcasts.apple.com": "apple_podcasts", "soundcloud.com": "soundcloud", "mixcloud.com": "mixcloud", "linkedin.com": "linkedin", "snapchat.com": "snapchat" };
+  function detectPlatform(raw) {
+    var u;
+    try { u = new URL(raw); } catch (e) { return ""; }
+    var h = u.hostname.toLowerCase();
+    if ((h === "whatsapp.com" || h === "www.whatsapp.com") && u.pathname.indexOf("/channel") === 0) return "whatsapp_channel";
+    for (var k in HOSTS) if (h === k || h.slice(-k.length - 1) === "." + k) return HOSTS[k];
+    return "";
+  }
+  function platformHint(row) {
+    var v = row.querySelector("[data-role=platform]").value;
+    row.querySelector("[data-sub=url]").placeholder = PLATFORMS[v] || "https://instagram.com/yourstation";
+  }
+  function fillSocial(row, d) {
+    var sel = row.querySelector("[data-role=platform]");
+    if (typeof d.platform === "string" && d.platform) {
+      if (!Array.prototype.some.call(sel.options, function (o) { return o.value === d.platform; })) {
+        var o = document.createElement("option"); o.value = d.platform; o.textContent = d.platform; sel.appendChild(o);
+      }
+      sel.value = d.platform;
+    }
+    setvEl(row.querySelector("[data-sub=url]"), d.url); setvEl(row.querySelector("[data-sub=label]"), d.label);
+    var more = leftover(d, ["platform", "url", "label"]);
+    if (more) extras.set(row, more);
+    platformHint(row);
+  }
+  function setvEl(el, v) { if (typeof v === "string") el.value = v; }
   function fillSimple(row, data) {
     var known = [];
     row.querySelectorAll("[data-sub]").forEach(function (el) {
@@ -361,15 +398,23 @@
     if (Object.keys(ev).length) p.events = withRest("events", ev);
     var sc = {}; put(sc, "timeZone", val("f-tz")); put(sc, "json", val("f-sched-json")); put(sc, "ical", val("f-sched-ical"));
     if (Object.keys(sc).length) p.schedule = withRest("schedule", sc);
-    if ($("f-contact-on").checked) {
-      var c = {}; put(c, "email", val("f-email")); put(c, "phone", val("f-phone")); put(c, "requestsUrl", val("f-requests"));
-      var soc = rows("social").map(function (row) {
-        var l = {}; put(l, "label", row.querySelector("[data-sub=label]").value.trim()); l.url = row.querySelector("[data-sub=url]").value.trim();
-        return Object.assign(l, extras.get(row) || {});
-      });
-      if (soc.length) c.social = soc;
-      p.contact = withRest("contact", c);
+    var on = $("f-contact-on").checked, c = {};
+    if (on) {
+      put(c, "email", val("f-email")); put(c, "phone", val("f-phone")); put(c, "whatsapp", val("f-whatsapp")); put(c, "requestsUrl", val("f-requests"));
+      var ad = {};
+      put(ad, "label", val("f-addr-label"));
+      put(ad, "street", $("f-addr-street").value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean).join("\n"));
+      put(ad, "locality", val("f-addr-locality")); put(ad, "region", val("f-addr-region")); put(ad, "postalCode", val("f-addr-postal")); put(ad, "country", val("f-addr-country").toUpperCase());
+      ad = withRest("address", ad);
+      if (Object.keys(ad).length) c.address = ad;
     }
+    var soc = rows("social").map(function (row) {
+      var l = {}; put(l, "platform", row.querySelector("[data-sub=platform]").value); put(l, "label", row.querySelector("[data-sub=label]").value.trim());
+      l.url = row.querySelector("[data-sub=url]").value.trim();
+      return Object.assign(l, extras.get(row) || {});
+    });
+    if (soc.length) c.social = soc;
+    if (on || Object.keys(c).length) p.contact = withRest("contact", c);
     var recs = rows("recipient");
     if (recs.length) {
       var method = $("f-vmethod").value, v = { type: "lightning", method: method };
@@ -421,10 +466,16 @@
     if (isObj(m.events)) { setv("f-sse", m.events.sse); setv("f-poll", m.events.poll); setv("f-interval", m.events.pollInterval); restSub.events = leftover(m.events, ["sse", "poll", "pollInterval"]); }
     if (isObj(m.schedule)) { setv("f-tz", m.schedule.timeZone); setv("f-sched-json", m.schedule.json); setv("f-sched-ical", m.schedule.ical); restSub.schedule = leftover(m.schedule, ["timeZone", "json", "ical"]); }
     if (isObj(m.contact)) {
-      $("f-contact-on").checked = true;
-      setv("f-email", m.contact.email); setv("f-phone", m.contact.phone); setv("f-requests", m.contact.requestsUrl);
-      if (Array.isArray(m.contact.social)) m.contact.social.forEach(function (s) { if (isObj(s)) addRow("social", s); });
-      restSub.contact = leftover(m.contact, ["email", "phone", "requestsUrl", "social"]);
+      var ct = m.contact, ad = isObj(ct.address) ? ct.address : null;
+      $("f-contact-on").checked = !!(ct.email || ct.phone || ct.whatsapp || ct.requestsUrl || ad || leftover(ct, ["email", "phone", "whatsapp", "requestsUrl", "address", "social"]));
+      setv("f-email", ct.email); setv("f-phone", ct.phone); setv("f-whatsapp", ct.whatsapp); setv("f-requests", ct.requestsUrl);
+      if (ad) {
+        setv("f-addr-label", ad.label); setv("f-addr-street", ad.street); setv("f-addr-locality", ad.locality); setv("f-addr-region", ad.region);
+        setv("f-addr-postal", ad.postalCode); setv("f-addr-country", ad.country);
+        restSub.address = leftover(ad, ["label", "street", "locality", "region", "postalCode", "country"]);
+      }
+      if (Array.isArray(ct.social)) ct.social.forEach(function (x) { if (isObj(x)) addRow("social", x); });
+      restSub.contact = leftover(ct, ["email", "phone", "whatsapp", "requestsUrl", "address", "social"]);
     }
     if (isObj(m.value)) {
       if (m.value.method === "keysend" || m.value.method === "lnaddress") $("f-vmethod").value = m.value.method;
@@ -479,6 +530,7 @@
     idx["/schedule"] = $("f-sched-json"); idx["/events"] = $("f-sse"); idx["/value"] = $("f-vmethod");
     rows("stream").forEach(function (row) { var w = row.querySelector("[data-carry=web]"); if (w) idx[row.dataset.base + "/carries"] = w; });
     idx["/broadcast/mode"] = $("f-mode-web"); idx["/broadcast"] = $("trans-err"); idx["/broadcast/transmissions"] = $("trans-err");
+    if (!$("contact-fields").hidden) idx["/contact/address"] = $("address-err");
     idx["/streams"] = $("streams-err"); idx["/value/recipients"] = $("recipients-err");
     return idx;
   }
@@ -534,7 +586,7 @@
     var all = expand(res.errors.map(function (e) { e.kind = "error"; return e; }).concat((res.warnings || []).map(function (w) { w.kind = "warning"; return w; })));
     all.forEach(function (prob) {
       var el = targetFor(idx, prob), slot = el && el.classList.contains("err");
-      var visible = state.showAll || !el || (slot ? rows(SLOTS[el.id]).length > 0 : el.dataset.touched);
+      var visible = state.showAll || !el || (slot ? (SLOTS[el.id] === "address" || rows(SLOTS[el.id]).length > 0) : el.dataset.touched);
       if (!visible) { if (prob.kind === "error") hidden++; return; }
       if (el) showInline(el, prob.message === "is required." ? "This is required." : prob.message);
       shown++;
@@ -646,6 +698,14 @@
     if (t.id === "f-genre-input") { if (/,/.test(t.value)) commitGenre(); return; }
     if (t.dataset.role === "format") formatChanged(t.closest("[data-row]"));
     if (t.dataset.role === "band") bandChanged(t.closest("[data-row]"));
+    if (t.dataset.role === "platform") { var pr = t.closest("[data-row]"); delete pr.dataset.autoPlatform; platformHint(pr); }
+    if (t.dataset.role === "social-url") {
+      var sr = t.closest("[data-row]"), ps = sr.querySelector("[data-role=platform]");
+      if (!ps.value || sr.dataset.autoPlatform) {
+        var g = detectPlatform(t.value.trim());
+        if (g) { ps.value = g; sr.dataset.autoPlatform = "1"; platformHint(sr); }
+      }
+    }
     if (t.name === "broadcast-mode") modeChanged();
     if (t.dataset.carry) {
       var c = carryOf.get(t.closest("[data-row]")), key = t.dataset.carry, i;
@@ -769,7 +829,7 @@
   $("draft-note").textContent = restored ? "Your earlier draft was restored from this browser." : "Your draft is saved in this browser as you type.";
   app.hidden = false;
   if (!rows("stream").length) $("streams-empty").hidden = false;
-  $("trans-empty").hidden = rows("trans").length > 0; $("onair-fields").hidden = !airMode(); syncCarries();
+  $("social-empty").hidden = rows("social").length > 0; $("trans-empty").hidden = rows("trans").length > 0; $("onair-fields").hidden = !airMode(); syncCarries();
   refresh();
   loadWasm();
 })();
