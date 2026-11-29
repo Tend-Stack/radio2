@@ -1,0 +1,41 @@
+{
+  "specVersion": "0.2",
+  "guid": "6d1e2f30-8a4b-5c6d-9e7f-1a2b3c4d5e6f",
+  "manifestUrl": "https://harbourside.example.co.uk/.well-known/radio-manifest.json",
+  "name": "Harbourside Radio",
+  "tagline": "Community radio for the city and the harbour",
+  "homepage": "https://harbourside.example.co.uk/",
+  "language": "en-GB",
+  "country": "GB",
+  "location": { "city": "Bristol", "region": "England" },
+  "genres": ["community", "variety"],
+  "streams": [
+    {
+      "id": "aac64",
+      "url": "https://stream.harbourside.example.co.uk/live.aac",
+      "mimeType": "audio/aac",
+      "protocol": "icecast",
+      "bitrate": 64,
+      "typicalDelayMs": 4000,
+      "default": true,
+      "carries": ["dab"]
+    }
+  ],
+  "broadcast": {
+    "mode": "on_air",
+    "transmissions": [
+      {
+        "id": "dab",
+        "band": "dab_plus",
+        "block": "11B",
+        "licensedName": "Harbourside Radio",
+        "ecc": "E1",
+        "serviceId": "C4A2",
+        "ensembleId": "C1B7",
+        "area": { "city": "Bristol", "region": "England", "country": "GB" },
+        "coverage": { "url": "https://harbourside.example.co.uk/coverage" }
+      }
+    ],
+    "regulatorIds": [{ "authority": "gb.ofcom", "kind": "licence", "id": "SSDAB000123" }]
+  }
+}

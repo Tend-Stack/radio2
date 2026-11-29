@@ -27,7 +27,8 @@
       "sampleRate": 48000,
       "channels": 2,
       "typicalDelayMs": 5000,
-      "default": true
+      "default": true,
+      "carries": ["fm", "hd1"]
     },
     {
       "id": "mp3-128",
@@ -35,7 +36,8 @@
       "mimeType": "audio/mpeg",
       "protocol": "icecast",
       "bitrate": 128,
-      "typicalDelayMs": 5000
+      "typicalDelayMs": 5000,
+      "carries": ["fm", "hd1"]
     },
     {
       "id": "hls",
@@ -43,9 +45,33 @@
       "mimeType": "application/vnd.apple.mpegurl",
       "protocol": "hls",
       "bitrate": 128,
-      "typicalDelayMs": 18000
+      "typicalDelayMs": 18000,
+      "carries": ["fm", "hd1"]
     }
   ],
+  "broadcast": {
+    "mode": "on_air",
+    "transmissions": [
+      {
+        "id": "fm",
+        "band": "fm",
+        "frequencyMhz": 102.7,
+        "callSign": "WDNE-FM",
+        "rds": { "pi": "B2C4", "ps": "DUNE FM" },
+        "area": { "city": "Fairport Harbor", "region": "OH", "country": "US" },
+        "coverage": { "note": "Lake County and eastern Cuyahoga County" },
+        "regulatorIds": [{ "authority": "us.fcc", "kind": "facility_id", "id": "123456" }]
+      },
+      {
+        "id": "hd1",
+        "band": "hd_fm",
+        "frequencyMhz": 102.7,
+        "subchannel": 1,
+        "callSign": "WDNE-FM",
+        "area": { "city": "Fairport Harbor", "region": "OH", "country": "US" }
+      }
+    ]
+  },
   "events": {
     "sse": "https://dune.example.com/radio/events",
     "poll": "https://dune.example.com/radio/now",

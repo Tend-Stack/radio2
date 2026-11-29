@@ -47,6 +47,7 @@
       "maxItems": 32,
       "items": { "$ref": "#/$defs/stream" }
     },
+    "broadcast": { "$ref": "#/$defs/broadcast" },
     "events": {
       "type": "object",
       "required": ["sse", "poll"],
@@ -125,7 +126,15 @@
         "sampleRate": { "type": "integer", "minimum": 8000, "maximum": 384000 },
         "channels": { "type": "integer", "minimum": 1, "maximum": 8 },
         "typicalDelayMs": { "type": "integer", "minimum": 0, "maximum": 600000 },
-        "default": { "type": "boolean", "default": false }
+        "default": { "type": "boolean", "default": false },
+        "carries": {
+          "type": "array",
+          "description": "Ids of the transmissions this stream is the feed of, or the single value \"web\" for an internet-only stream.",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$" }
+        }
       }
     },
     "videoStream": {
@@ -175,6 +184,96 @@
         "customKey": { "type": "string", "maxLength": 64 },
         "customValue": { "type": "string", "maxLength": 256 },
         "role": { "type": "string", "enum": ["station", "host", "artist", "producer", "app", "other"] }
+      }
+    },
+    "broadcast": {
+      "type": "object",
+      "required": ["mode"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "type": "string", "enum": ["on_air", "web_only"] },
+        "transmissions": {
+          "type": "array",
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/transmission" }
+        },
+        "regulatorIds": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "$ref": "#/$defs/regulatorId" }
+        }
+      }
+    },
+    "transmission": {
+      "type": "object",
+      "required": ["id", "band"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$" },
+        "band": {
+          "type": "string",
+          "enum": ["fm", "am", "lw", "sw", "hd_fm", "hd_am", "dab", "dab_plus", "drm", "drm_plus", "satellite", "cable", "dtv"]
+        },
+        "frequencyKhz": { "type": "integer", "minimum": 148, "maximum": 30000 },
+        "frequencyMhz": { "type": "number", "minimum": 47, "maximum": 230 },
+        "subchannel": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "block": { "type": "string", "pattern": "^(([5-9]|1[0-3])[A-FN]|L[A-W])$" },
+        "channel": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,15}$" },
+        "provider": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "callSign": { "type": "string", "pattern": "^[A-Z0-9]{1,10}(-[A-Z0-9]{1,5})?$" },
+        "licensedName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ecc": { "type": "string", "pattern": "^[0-9A-F]{2}$" },
+        "rds": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pi": { "type": "string", "pattern": "^[0-9A-F]{4}$" },
+            "ps": { "type": "string", "minLength": 1, "maxLength": 8 }
+          }
+        },
+        "serviceId": { "type": "string", "pattern": "^[0-9A-F]{4}([0-9A-F]{4})?$" },
+        "ensembleId": { "type": "string", "pattern": "^[0-9A-F]{4}$" },
+        "area": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "city": { "type": "string", "maxLength": 80 },
+            "region": { "type": "string", "maxLength": 80 },
+            "country": { "type": "string", "pattern": "^[A-Z]{2}$" }
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "note": { "type": "string", "maxLength": 300 },
+            "url": { "type": "string", "format": "uri", "maxLength": 2000 }
+          }
+        },
+        "site": {
+          "type": "object",
+          "required": ["latitude", "longitude"],
+          "additionalProperties": false,
+          "properties": {
+            "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+            "longitude": { "type": "number", "minimum": -180, "maximum": 180 }
+          }
+        },
+        "regulatorIds": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "$ref": "#/$defs/regulatorId" }
+        }
+      }
+    },
+    "regulatorId": {
+      "type": "object",
+      "required": ["authority", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "authority": { "type": "string", "pattern": "^[a-z]{2,3}\\.[a-z0-9-]{1,32}$" },
+        "kind": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 }
       }
     }
   }

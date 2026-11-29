@@ -1,5 +1,6 @@
 // Package manifest implements the Radio 2.0 station manifest, live events and
-// schedule document (SPECIFICATION.md sections 2, 5, 6, 7, 8 and 10).
+// schedule document (SPECIFICATION.md sections 2, 5, 6, 7, 8 and 10), including
+// the over-the-air description of section 2.6.
 //
 // The types mirror schema/*.schema.json. Parse and ParseEvent decode strictly;
 // Validate checks a document against the embedded schemas and the rules a
@@ -34,6 +35,7 @@ type Manifest struct {
 	Genres       []string       `json:"genres,omitempty"`
 	Branding     *Branding      `json:"branding,omitempty"`
 	Streams      []Stream       `json:"streams"`
+	Broadcast    *Broadcast     `json:"broadcast,omitempty"`
 	Events       *Events        `json:"events,omitempty"`
 	Schedule     *ScheduleRef   `json:"schedule,omitempty"`
 	Contact      *Contact       `json:"contact,omitempty"`
@@ -67,6 +69,10 @@ type Stream struct {
 	Channels       int    `json:"channels,omitempty"`
 	TypicalDelayMs *int   `json:"typicalDelayMs,omitempty"`
 	Default        bool   `json:"default,omitempty"`
+	// Carries names the transmissions this stream is the feed of, or is
+	// []string{CarriesWeb} for an internet-only stream; nil is unspecified
+	// (section 2.6).
+	Carries []string `json:"carries,omitempty"`
 }
 
 // VideoStream is a visual-radio stream (section 9).

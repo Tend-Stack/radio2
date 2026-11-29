@@ -178,6 +178,22 @@ func ValidateManifest(m *Manifest, opt Options) Report {
 	if vdefaults > 1 {
 		rep.warnf("/videoStreams", "default-stream", "%d video streams set default; only the first counts (sections 2.4 and 9)", vdefaults)
 	}
+	checkBroadcast(&rep, m)
+	if m.Broadcast != nil {
+		for i, t := range m.Broadcast.Transmissions {
+			if t.Coverage != nil && t.Coverage.URL != "" {
+				checkURL(fmt.Sprintf("/broadcast/transmissions/%d/coverage/url", i), t.Coverage.URL, false)
+			}
+		}
+	}
+	checkBroadcast(&rep, m)
+	if m.Broadcast != nil {
+		for i, t := range m.Broadcast.Transmissions {
+			if t.Coverage != nil && t.Coverage.URL != "" {
+				checkURL(fmt.Sprintf("/broadcast/transmissions/%d/coverage/url", i), t.Coverage.URL, false)
+			}
+		}
+	}
 	if m.Schedule != nil {
 		if m.Schedule.JSON == "" && m.Schedule.ICal == "" {
 			rep.errorf("/schedule", "schedule-source", "needs schedule.json or schedule.ical (section 6)")

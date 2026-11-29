@@ -17,10 +17,10 @@ func read(t testing.TB, path string) []byte {
 	return b
 }
 
-// TestExamples: all 12 examples of the standard pass.
+// TestExamples: all 14 examples of the standard pass.
 func TestExamples(t *testing.T) {
 	n := 0
-	for _, f := range []string{"manifest-minimal", "manifest-full"} {
+	for _, f := range []string{"manifest-minimal", "manifest-full", "manifest-dab", "manifest-web-only"} {
 		n++
 		rep := Validate(read(t, "../examples/"+f+".json"), Options{})
 		if !rep.OK() {
@@ -45,40 +45,54 @@ func TestExamples(t *testing.T) {
 			t.Errorf("%s: ParseEvent: %v", f, err)
 		}
 	}
-	if n != 12 {
-		t.Fatalf("expected 12 examples, found %d", n)
+	if n != 14 {
+		t.Fatalf("expected 14 examples, found %d", n)
 	}
 }
 
 // invalid maps each testdata/invalid file to the pointer and rule it must be
 // reported at. The file name names the reason.
 var invalid = map[string]struct{ ptr, rule string }{
-	"manifest--missing-name":                {"", "schema"},
-	"manifest--spec-version-wrong":          {"/specVersion", "schema"},
-	"manifest--guid-uppercase":              {"/guid", "schema"},
-	"manifest--unknown-member":              {"", "schema"},
-	"manifest--no-streams":                  {"/streams", "schema"},
-	"manifest--duplicate-stream-ids":        {"/streams/1/id", "unique-id"},
-	"manifest--homepage-http-production":    {"/homepage", "https"},
-	"manifest--manifesturl-http-production": {"/manifestUrl", "https"},
-	"manifest--split-sum-zero":              {"/value/recipients", "split-sum"},
-	"manifest--country-lowercase":           {"/country", "schema"},
-	"manifest--name-too-long":               {"/name", "schema"},
-	"manifest--stream-protocol-unknown":     {"/streams/0/protocol", "schema"},
-	"manifest--schedule-without-source":     {"/schedule", "schedule-source"},
-	"manifest--schedule-bad-timezone":       {"/schedule/timeZone", "time-zone"},
-	"manifest--events-missing-poll":         {"/events", "schema"},
-	"manifest--video-sync-stream-missing":   {"/videoStreams/0/syncStreamId", "sync-stream"},
-	"manifest--genres-duplicate":            {"/genres", "schema"},
-	"manifest--truncated-json":              {"", "syntax"},
-	"event--heartbeat-with-id":              {"", "schema"},
-	"event--now-playing-missing-item":       {"", "schema"},
-	"event--unknown-type":                   {"/type", "schema"},
-	"event--value-split-sum-zero":           {"/value/recipients", "split-sum"},
-	"event--isrc-malformed":                 {"/item/isrc", "schema"},
-	"manifest--stream-dev-host-production":  {"/streams/0/url", "dev-host"},
-	"schedule--end-before-start":            {"/items/0/endsAt", "schedule-order"},
-	"schedule--items-out-of-order":          {"/items/1/startsAt", "schedule-order"},
+	"manifest--missing-name":                 {"", "schema"},
+	"manifest--spec-version-wrong":           {"/specVersion", "schema"},
+	"manifest--guid-uppercase":               {"/guid", "schema"},
+	"manifest--unknown-member":               {"", "schema"},
+	"manifest--no-streams":                   {"/streams", "schema"},
+	"manifest--duplicate-stream-ids":         {"/streams/1/id", "unique-id"},
+	"manifest--homepage-http-production":     {"/homepage", "https"},
+	"manifest--manifesturl-http-production":  {"/manifestUrl", "https"},
+	"manifest--split-sum-zero":               {"/value/recipients", "split-sum"},
+	"manifest--country-lowercase":            {"/country", "schema"},
+	"manifest--name-too-long":                {"/name", "schema"},
+	"manifest--stream-protocol-unknown":      {"/streams/0/protocol", "schema"},
+	"manifest--schedule-without-source":      {"/schedule", "schedule-source"},
+	"manifest--schedule-bad-timezone":        {"/schedule/timeZone", "time-zone"},
+	"manifest--events-missing-poll":          {"/events", "schema"},
+	"manifest--video-sync-stream-missing":    {"/videoStreams/0/syncStreamId", "sync-stream"},
+	"manifest--genres-duplicate":             {"/genres", "schema"},
+	"manifest--truncated-json":               {"", "syntax"},
+	"manifest--fm-frequency-out-of-range":    {"/broadcast/transmissions/0/frequencyMhz", "frequency-range"},
+	"manifest--am-frequency-out-of-range":    {"/broadcast/transmissions/0/frequencyKhz", "frequency-range"},
+	"manifest--fm-frequency-in-khz":          {"/broadcast/transmissions/0/frequencyKhz", "band-fields"},
+	"manifest--hd-without-subchannel":        {"/broadcast/transmissions/0", "band-fields"},
+	"manifest--dab-with-frequency":           {"/broadcast/transmissions/0/frequencyMhz", "band-fields"},
+	"manifest--rds-on-dab":                   {"/broadcast/transmissions/0/rds", "band-fields"},
+	"manifest--rds-pi-lowercase":             {"/broadcast/transmissions/0/rds/pi", "schema"},
+	"manifest--callsign-lowercase":           {"/broadcast/transmissions/0/callSign", "schema"},
+	"manifest--regulator-authority-bad":      {"/broadcast/regulatorIds/0/authority", "schema"},
+	"manifest--carries-unknown-id":           {"/streams/0/carries/0", "carries"},
+	"manifest--carries-web-mixed":            {"/streams/0/carries", "carries"},
+	"manifest--web-only-with-transmissions":  {"/broadcast/transmissions", "broadcast-mode"},
+	"manifest--on-air-without-transmissions": {"/broadcast/transmissions", "broadcast-mode"},
+	"manifest--transmission-id-web":          {"/broadcast/transmissions/0/id", "unique-id"},
+	"event--heartbeat-with-id":               {"", "schema"},
+	"event--now-playing-missing-item":        {"", "schema"},
+	"event--unknown-type":                    {"/type", "schema"},
+	"event--value-split-sum-zero":            {"/value/recipients", "split-sum"},
+	"event--isrc-malformed":                  {"/item/isrc", "schema"},
+	"manifest--stream-dev-host-production":   {"/streams/0/url", "dev-host"},
+	"schedule--end-before-start":             {"/items/0/endsAt", "schedule-order"},
+	"schedule--items-out-of-order":           {"/items/1/startsAt", "schedule-order"},
 }
 
 func TestInvalid(t *testing.T) {
@@ -251,4 +265,64 @@ func FuzzParse(f *testing.F) {
 		_ = Validate(b, Options{})
 		_ = ValidateEvent(b)
 	})
+}
+
+func TestBroadcastLabelsAndSummary(t *testing.T) {
+	want := map[string][]string{
+		"manifest-full":     {"102.7 FM WDNE-FM", "102.7 HD1 WDNE-FM"},
+		"manifest-dab":      {"DAB+ 11B Harbourside Radio"},
+		"manifest-web-only": nil,
+	}
+	for f, labels := range want {
+		m, err := Parse(read(t, "../examples/"+f+".json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		txs, web := m.StreamCarries(&m.Streams[0])
+		var got []string
+		for _, tx := range txs {
+			got = append(got, tx.Label())
+		}
+		if strings.Join(got, "|") != strings.Join(labels, "|") || web != (labels == nil) {
+			t.Errorf("%s: labels %q web %v", f, got, web)
+		}
+		onAir, known := m.OnAir()
+		if !known || onAir != (labels != nil) {
+			t.Errorf("%s: OnAir %v %v", f, onAir, known)
+		}
+	}
+	for _, c := range []struct {
+		tx   Transmission
+		want string
+	}{
+		{Transmission{Band: BandAM, FrequencyKhz: 1060, CallSign: "KYW"}, "1060 AM KYW"},
+		{Transmission{Band: BandFM, FrequencyMhz: 100, CallSign: "CJAD"}, "100.0 FM CJAD"},
+		{Transmission{Band: BandFM, FrequencyMhz: 99.85}, "99.85 FM"},
+		{Transmission{Band: BandHDFM, FrequencyMhz: 102.7, Subchannel: 2, CallSign: "WXYZ-FM"}, "102.7 HD2 WXYZ-FM"},
+		{Transmission{Band: BandSW, FrequencyKhz: 9410}, "9410 kHz SW"},
+		{Transmission{Band: BandDRMPlus, FrequencyMhz: 87.6}, "DRM+ 87.6 MHz"},
+		{Transmission{Band: BandSatellite, Channel: "23", Provider: "SiriusXM"}, "SiriusXM 23"},
+		{Transmission{Band: BandDTV, Channel: "7.3"}, "TV 7.3"},
+	} {
+		if got := c.tx.Label(); got != c.want {
+			t.Errorf("Label() = %q, want %q", got, c.want)
+		}
+	}
+}
+
+func TestOnAirStreamsWin(t *testing.T) {
+	m := &Manifest{
+		Streams:   []Stream{{ID: "a", Carries: []string{"fm"}}},
+		Broadcast: &Broadcast{Mode: ModeWebOnly, Transmissions: []Transmission{{ID: "fm", Band: BandFM, FrequencyMhz: 101.1}}},
+	}
+	if onAir, known := m.OnAir(); !onAir || !known {
+		t.Error("a stream carrying a transmission must make the station on the air")
+	}
+	m = &Manifest{Streams: []Stream{{ID: "a", Carries: []string{"web"}}}}
+	if _, known := m.OnAir(); known {
+		t.Error("without broadcast the station-level summary is unknown")
+	}
+	if _, web := m.StreamCarries(&m.Streams[0]); !web {
+		t.Error("carries [web] is internet-only")
+	}
 }

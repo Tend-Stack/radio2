@@ -1,5 +1,16 @@
 # Changes from the 1.1.0 draft
 
+## v0.2.2-draft
+
+- **Over the air (2.6):** an optional `broadcast` object with `mode` (`on_air` or `web_only`), stated explicitly so directories filter instead of inferring from absence.
+- **Per-stream `carries` (2.4, 2.6):** each stream names the transmissions it is the feed of, or `["web"]`; it is the primary statement, and it wins over `mode` when they disagree. An array rather than "a string or an array", so every parser sees one shape.
+- **Transmissions (2.6):** 13 bands (FM, AM, LW, SW, HD Radio on FM and AM, DAB, DAB+, DRM, DRM+, satellite, cable, TV audio), with the unit in the member name (`frequencyKhz`, `frequencyMhz`), DAB `block`, HD `subchannel`, provider `channel`, per-band ranges, and only the members each band uses.
+- **Identity on the air (2.6):** a worldwide `callSign` pattern plus `licensedName` for countries without call signs; RDS `pi`/`ps`, DAB `serviceId`/`ensembleId`, `ecc`; served `area`, `coverage`; transmitter `site` optional for privacy.
+- **Regulator identifiers (2.6):** `{authority, kind, id}` with an open `<country>.<regulator>` authority key such as `us.fcc` or `gb.ofcom`, on the station and on each facility; cross-checking against public records described as informative only.
+- **Separate programming stays in separate manifests (2.4):** an AM and an FM with their own programming, or an HD2 with its own, are two stations, because one manifest has one set of events, one schedule and one value block.
+- **Labels (2.6):** a recommended short label per band ("102.7 FM WXYZ", "DAB+ 12B", "SiriusXM 23").
+- **Examples:** the full example is now an FM + HD1 + web station; new DAB+-only and internet-only examples.
+
 ## v0.2.1-draft
 
 - **Streams of one programme (2.4):** all streams in a manifest carry the same programme in different formats or bitrates; a sister channel is a separate station. Publishers order streams by preference and consumers take the first they can play that suits their connection.

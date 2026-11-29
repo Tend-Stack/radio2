@@ -1,0 +1,31 @@
+{
+  "specVersion": "0.2",
+  "guid": "9b2f6c1e-4d3a-5b8e-9f10-2a6c7d8e9f01",
+  "manifestUrl": "https://radio.example.org/.well-known/radio-manifest.json",
+  "name": "Example Community Radio",
+  "homepage": "https://radio.example.org/",
+  "language": "en",
+  "streams": [
+    {
+      "id": "main",
+      "url": "https://radio.example.org/live.mp3",
+      "mimeType": "audio/mpeg",
+      "protocol": "icecast",
+      "bitrate": 128,
+      "default": true
+    }
+  ],
+  "broadcast": {
+    "mode": "on_air",
+    "transmissions": [
+      {
+        "id": "d",
+        "band": "dab_plus",
+        "block": "12B",
+        "rds": {
+          "pi": "C201"
+        }
+      }
+    ]
+  }
+}

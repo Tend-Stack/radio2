@@ -1,6 +1,6 @@
 # Radio 2.0 Station Manifest
 
-- **Version:** 0.2.1-draft. Manifests still declare `"specVersion": "0.2"`; draft revisions of 0.2 change no wire format.
+- **Version:** 0.2.2-draft. Manifests still declare `"specVersion": "0.2"`; draft revisions of 0.2 change no wire format.
 - **Status:** working draft, open for comment; not stable.
 - **Licence:** MIT.
 - **Name:** Radio 2.0. Home: <https://radio2.org>.
@@ -43,6 +43,7 @@ ICY metadata and the Icecast and SHOUTcast protocols stay as they are. The manif
 | `genres` | string[] | OPTIONAL | Up to 10 distinct tags of up to 40 characters; lower case RECOMMENDED. |
 | `branding` | object | RECOMMENDED | Section 2.3. |
 | `streams` | Stream[] | REQUIRED | 1 to 32 audio streams (section 2.4). |
+| `broadcast` | object | OPTIONAL | Whether and how the station is on the air (section 2.6). Absent means not stated. |
 | `events` | object | OPTIONAL | Live event addresses (section 5). |
 | `schedule` | object | OPTIONAL | Section 6. |
 | `contact` | object | OPTIONAL | Section 7. |
@@ -67,15 +68,57 @@ ICY metadata and the Icecast and SHOUTcast protocols stay as they are. The manif
 | `channels` | integer | OPTIONAL | 1 to 8. |
 | `typicalDelayMs` | integer | RECOMMENDED | Typical time, in milliseconds, from an item's `startedAt` (section 5.3) to the moment a listener who has just connected with default buffering hears it. |
 | `default` | boolean | OPTIONAL | The stream a player opens first. |
+| `carries` | string[] | RECOMMENDED | What the stream carries: the `id`s of the transmissions it is the feed of, or `["web"]` for an internet-only stream (section 2.6). Absent means not stated. |
 
 Exactly one stream SHOULD set `default: true`. A consumer that finds none MUST treat the first stream as the default; one that finds several MUST keep the first and ignore the others' flag. A consumer SHOULD try the next stream that it can play when the default fails.
 
-All streams in one manifest carry the same programme: the same audio in different formats, bitrates or transports, for example Opus at 64 kbit/s, AAC at 96 kbit/s, MP3 at 128 kbit/s and an HLS playlist (which may itself hold several bitrates and counts as one stream). A different programme, such as a sister channel, is a different station with its own manifest and `guid`.
+All streams in one manifest carry the same programme: the same audio in different formats, bitrates or transports, for example Opus at 64 kbit/s, AAC at 96 kbit/s, MP3 at 128 kbit/s and an HLS playlist (which may itself hold several bitrates and counts as one stream). A different programme, such as a sister channel, an HD2 sub-channel with its own programming, or an AM and an FM service that share a brand but not their programming, is a different station with its own manifest and `guid`; one manifest has one set of events, one schedule and one `value`, so it cannot describe two programmes.
 
 Publishers SHOULD list streams in their order of preference. A consumer SHOULD open the default stream when it can play it. Otherwise, or when it chooses for its own needs (bandwidth, battery, codec support), it SHOULD take the first stream in list order whose `mimeType` it can decode and whose `bitrate` suits its connection.
 
 ### 2.5 Normalisation
 A consumer that keeps or passes on a manifest SHOULD store it normalised, so every reader sees the same values: set `default` on exactly one stream and on exactly one video stream by the rule above, and write `events.pollInterval` as `15` when it is absent. Normalisation changes nothing else.
+
+### 2.6 Over the air
+
+`broadcast` says whether the station is on the air, on which services, and what each stream carries, so a directory can show "102.7 FM WXYZ" or "Web only" next to each stream and filter stations without guessing.
+
+- `mode` (REQUIRED): `on_air` or `web_only`. With `on_air`, `transmissions` MUST list at least one transmission; with `web_only` it MUST be empty or absent.
+- `transmissions`: up to 32 Transmission objects, below.
+- `regulatorIds`: up to 10 identifiers of the station or licensee (below). Identifiers of a single facility go on its transmission.
+
+**Per stream.** `streams[].carries` is the primary statement. A stream carries a transmission when it is that transmission's programme feed, as its listeners hear it, apart from ad breaks or rights blackouts that differ on the internet. One stream may carry several transmissions of the same programme (an FM signal and its HD1, an FM and an AM simulcast). `["web"]` means the stream is not the feed of any listed transmission. `web` MUST NOT be combined with transmission ids, and every id MUST name a transmission of this manifest; `web` is reserved and MUST NOT be a transmission `id`.
+
+**Which wins.** A consumer labels each stream from its own `carries`, and treats the station as on the air when any stream carries a listed transmission, even if `mode` says `web_only`. Otherwise `mode` gives the station-level answer; without `broadcast` it is unknown. A validator reports any such disagreement as an error. A consumer ignores `carries` values that name no transmission.
+
+**Transmission.** `id` (REQUIRED, as stream ids) and `band` (REQUIRED). Members a band does not list below MUST NOT appear; a validator reports them.
+
+| `band` | Service | Required | Range | Also allowed |
+| --- | --- | --- | --- | --- |
+| `fm` | FM, analog VHF | `frequencyMhz` | 64 to 108 MHz | `rds`, `ecc` |
+| `am` | AM on medium wave | `frequencyKhz` | 520 to 1710 kHz | |
+| `lw` | AM on long wave | `frequencyKhz` | 148 to 284 kHz | |
+| `sw` | AM on short wave | `frequencyKhz` | 2300 to 26100 kHz | |
+| `hd_fm`, `hd_am` | HD Radio on an FM or AM host | `frequencyMhz` (FM, 87.5 to 108) or `frequencyKhz` (AM, 520 to 1710), `subchannel` 1 to 8 | | |
+| `dab`, `dab_plus` | DAB, DAB+ | `block`, for example `12B` | Band III `5A` to `13F`, L-band `LA` to `LW` | `serviceId`, `ensembleId`, `ecc` |
+| `drm` | DRM below 30 MHz | `frequencyKhz` | 148 to 30000 kHz | |
+| `drm_plus` | DRM+ in VHF | `frequencyMhz` | 47 to 230 MHz | |
+| `satellite`, `cable`, `dtv` | Satellite radio, cable audio, a TV multiplex's audio service | `channel` (as the provider numbers it, for example `23` or `7.3`) | | `provider`, for example `SiriusXM` |
+
+The unit is in the member's name, so a frequency is never ambiguous. The ranges span the world's allocations (for example FM from the OIRT band and Japan's 76 MHz to 108 MHz); a national plan may be narrower.
+
+Every band also allows:
+- `callSign`: as issued, upper case, 1 to 10 letters or digits with an optional `-` suffix of up to 5, for example `WXYZ-FM`, `CJAD`, `XEW-AM`, `2GB` or `DZBB`. Where a country issues no call signs, `licensedName` (up to 120 characters) gives the name as licensed. Both MAY appear.
+- `rds` (`fm` only): `pi` (four upper-case hex digits) and `ps` (up to 8 characters). For `dab` and `dab_plus`, `serviceId` (4 or 8 hex digits) and `ensembleId` (4). `ecc` is the two-hex-digit extended country code that makes a PI code or service id unique worldwide.
+- `area`: `city`, `region`, `country` (ISO 3166-1 alpha-2) served. `coverage`: a `note` (up to 300 characters) and/or a `url` of a map.
+- `site`: the transmitter's `latitude` and `longitude`. OPTIONAL and never required: a publisher MAY leave it out for privacy or security.
+- `regulatorIds`: identifiers of this facility.
+
+**Labels.** A directory SHOULD label a transmission as: `fm` "102.7 FM", `am` "1060 AM", `lw` "198 kHz LW", `sw` "9410 kHz SW", `hd_fm` "102.7 HD2", `hd_am` "1060 HD1", `dab` "DAB 12B", `dab_plus` "DAB+ 12B", `drm` "DRM 3965 kHz", `drm_plus` "DRM+ 87.6 MHz", and `satellite`, `cable` or `dtv` as the provider and channel ("SiriusXM 23"), followed by the call sign or, without one, the licensed name. MHz values are written with at least one decimal.
+
+**Regulator identifiers.** Each is `{authority, kind, id}`. `authority` is the regulator's country code (ISO 3166-1 alpha-2, lower case; `int` for international bodies), a dot and its usual short name, for example `us.fcc`, `gb.ofcom`, `ca.crtc`, `ca.ised`, `mx.ift`, `au.acma`. `kind` (OPTIONAL, lower case with `_`) names the identifier where an authority issues several, for example `facility_id` or `licence`. The list is open: no registry is needed to use a new authority.
+
+**Cross-checking (informative).** A directory may look up a regulator identifier, call sign, PI code or service id in the authority's public records and compare the frequency, call sign, community served and licensee with the manifest, and flag a mismatch. Such records are public, so a match does not prove who publishes the manifest; ownership still rests on the homepage origin (section 4.3). This version sets no rules for such lookups.
 
 ## 3. Discovery
 
@@ -220,6 +263,7 @@ Payments go from the listener's wallet straight to each recipient. This standard
 - [ ] `ETag`, `Cache-Control: max-age=300`, 304 on `If-None-Match`.
 - [ ] 503 with `Retry-After` for temporary unavailability; 404 or 410 only when the manifest is withdrawn.
 - [ ] Contact fields only as the station chose; no listener counts it hides elsewhere; no upcoming songs.
+- [ ] When stated, `broadcast` matches the streams' `carries`; each transmission has the members its band requires and no others.
 
 **Publisher: events** (when `events` is present)
 - [ ] Every event validates against `schema/event.schema.json`; SSE `event` and `id` equal `type` and `id`.
@@ -235,6 +279,7 @@ Payments go from the listener's wallet straight to each recipient. This standard
 - [ ] Uses `manifestUrl`'s copy and applies verification before trusting a manifest.
 - [ ] Follows the move rules of section 4.4; never treats 503 as removal.
 - [ ] Shows titles at air time plus stream delay.
+- [ ] Labels each stream from its own `carries`; a stream carrying a transmission makes the station on the air.
 - [ ] Polls no faster than every 5 seconds and fetches manifests no faster than every 5 minutes.
 - [ ] Renders text as plain text; applies section 10.2 when fetching for others.
 - [ ] Pays recipients directly, by their splits, with fees shown.
