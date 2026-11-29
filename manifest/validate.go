@@ -6,13 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"strings"
 	"time"
 	_ "time/tzdata" // IANA zone names must resolve on every platform
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
-	"golang.org/x/text/language"
-	"golang.org/x/text/message"
 )
 
 // Severity of a Problem.
@@ -304,8 +301,6 @@ func preflight(rep *Report, data []byte, limit int) (any, bool) {
 	return doc, true
 }
 
-var printer = message.NewPrinter(language.English)
-
 func schemaCheck(rep *Report, sch *jsonschema.Schema, doc any) bool {
 	err := sch.Validate(doc)
 	if err == nil {
@@ -317,24 +312,21 @@ func schemaCheck(rep *Report, sch *jsonschema.Schema, doc any) bool {
 		return false
 	}
 	seen := map[string]bool{}
-	var walk func(*jsonschema.ValidationError)
-	walk = func(e *jsonschema.ValidationError) {
-		if len(e.Causes) == 0 {
-			ptr := ""
-			for _, t := range e.InstanceLocation {
-				ptr += "/" + strings.NewReplacer("~", "~0", "/", "~1").Replace(t)
-			}
-			msg := e.ErrorKind.LocalizedString(printer)
-			if k := ptr + "\x00" + msg; !seen[k] {
-				seen[k] = true
-				rep.errorf(ptr, "schema", "%s", msg)
-			}
-			return
+	for _, u := range ve.BasicOutput().Errors {
+		if u.Error == nil {
+			continue
 		}
-		for _, c := range e.Causes {
-			walk(c)
+		var msg string
+		if b, err := json.Marshal(u.Error); err != nil || json.Unmarshal(b, &msg) != nil {
+			msg = "does not match the schema"
+		}
+		if k := u.InstanceLocation + "\x00" + msg; !seen[k] {
+			seen[k] = true
+			rep.errorf(u.InstanceLocation, "schema", "%s", msg)
 		}
 	}
-	walk(ve)
+	if len(rep.Problems) == 0 {
+		rep.errorf("", "schema", "%v", ve)
+	}
 	return false
 }
