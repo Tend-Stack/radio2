@@ -6,3 +6,4 @@ Linked issue: #
 - [ ] Every example validates, and every new rule has an example or a counter-example.
 - [ ] `go test ./...` passes at the root and in `site/`.
 - [ ] `CHANGES-FROM-DRAFT.md` or the changelog has an entry (normative changes).
+- [ ] If a normative rule or number changed, the matching [wiki](https://github.com/Tend-Stack/radio2/wiki) articles are updated or listed here.
