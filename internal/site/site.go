@@ -8,6 +8,7 @@ import (
 	"html/template"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -41,6 +42,7 @@ type Page struct {
 	Body               template.HTML
 	TOC                []TOCItem
 	Home               bool
+	Create             bool // the manifest creator: wide layout, WebAssembly CSP, its own scripts
 }
 
 // Schema describes one published JSON Schema file.
@@ -60,6 +62,7 @@ var nav = []navEntry{
 	{"specification", "Specification", "specification/"},
 	{"schemas", "Schemas", "schemas/"},
 	{"examples", "Examples", "examples/"},
+	{"create", "Create", "create/"},
 	{"publishers", "For publishers", "publishers/"},
 	{"players", "For players", "players/"},
 	{"changes", "Changes", "changes/"},
@@ -94,13 +97,13 @@ func Build(opt Options) (int, error) {
 	if b.tmpl, err = template.New("layout").Funcs(funcs).Parse(string(layout)); err != nil {
 		return 0, err
 	}
-	for _, f := range []string{"style.css", "copy.js", "icon.svg", "icon-32.png", "icon-512.png", "apple-touch-icon.png", "og.png"} {
+	for _, f := range []string{"style.css", "copy.js", "icon.svg", "icon-32.png", "icon-512.png", "apple-touch-icon.png", "og.png", "create.js"} {
 		data, _ := assets.ReadFile("assets/" + f)
 		if err := os.WriteFile(filepath.Join(opt.OutDir, "assets", f), data, 0o644); err != nil {
 			return 0, err
 		}
 	}
-	steps := []func() error{b.contentPages, b.specPage, b.changesPage, b.appendixPages, b.schemaPages, b.examplePages}
+	steps := []func() error{b.contentPages, b.specPage, b.changesPage, b.appendixPages, b.schemaPages, b.examplePages, b.createPage, b.wasmAssets}
 	for _, s := range steps {
 		if err := s(); err != nil {
 			return 0, err
@@ -325,4 +328,52 @@ func (b *builder) examplePages() error {
 		fmt.Fprintf(&sb, "<p><a href=\"%s\">Raw file</a></p>\n<pre class=\"code\"><code>%s</code></pre>\n</section>\n", template.HTMLEscapeString(e.File), e.HTML)
 	}
 	return b.write("examples/", Page{Title: "Examples", Description: "Example Radio 2.0 documents.", Nav: "examples", Body: template.HTML(sb.String()), TOC: toc})
+}
+
+// createPage writes /create/, the manifest creator. Its form is plain HTML in
+// assets/create.html; assets/create.js brings it to life.
+func (b *builder) createPage() error {
+	body, err := assets.ReadFile("assets/create.html")
+	if err != nil {
+		return err
+	}
+	return b.write("create/", Page{
+		Title:       "Create a manifest",
+		Description: "Fill in a form, get a valid Radio 2.0 manifest, and see how to publish it on your own site. Everything stays in your browser.",
+		Nav:         "create", Body: template.HTML(body), Create: true,
+	})
+}
+
+// wasmAssets compiles the reference validator to WebAssembly and copies the Go
+// runtime shim next to it. A failure fails the build, so the page never ships
+// without the real validator.
+func (b *builder) wasmAssets() error {
+	dst := filepath.Join(b.opt.OutDir, "assets")
+	goroot, err := exec.Command("go", "env", "GOROOT").Output()
+	if err != nil {
+		return fmt.Errorf("go env GOROOT: %w", err)
+	}
+	root := strings.TrimSpace(string(goroot))
+	var shim []byte
+	for _, rel := range []string{"lib/wasm/wasm_exec.js", "misc/wasm/wasm_exec.js"} {
+		if shim, err = os.ReadFile(filepath.Join(root, rel)); err == nil {
+			break
+		}
+	}
+	if err != nil {
+		return fmt.Errorf("wasm_exec.js not found under %s: %w", root, err)
+	}
+	if err := os.WriteFile(filepath.Join(dst, "wasm_exec.js"), shim, 0o644); err != nil {
+		return err
+	}
+	out, err := filepath.Abs(filepath.Join(dst, "validate.wasm"))
+	if err != nil {
+		return err
+	}
+	cmd := exec.Command("go", "build", "-trimpath", "-ldflags=-s -w", "-o", out, "github.com/Tend-Stack/radio2-web/cmd/validate-wasm")
+	cmd.Env = append(os.Environ(), "GOOS=js", "GOARCH=wasm")
+	if msg, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("compiling the validator to WebAssembly: %w\n%s", err, msg)
+	}
+	return nil
 }

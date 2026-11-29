@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'{{if .Create}} 'wasm-unsafe-eval'{{end}}; {{if .Create}}connect-src 'self'; {{end}}img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
@@ -21,7 +21,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="{{.Root}}assets/style.css">
-<script src="{{.Root}}assets/copy.js" defer></script>
+{{if .Create}}<script src="{{.Root}}assets/wasm_exec.js" defer></script>
+<script src="{{.Root}}assets/create.js" defer></script>{{else}}<script src="{{.Root}}assets/copy.js" defer></script>{{end}}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -36,7 +37,7 @@
 </div>
 <p class="status">v0.2.1 draft, request for comments. Not a finished standard.</p>
 </header>
-<div class="layout{{if .TOC}} has-toc{{end}}">
+<div class="layout{{if .TOC}} has-toc{{end}}{{if .Create}} wide{{end}}">
 {{if .TOC}}<nav class="toc" aria-label="Table of contents">
 <details>
 <summary>On this page</summary>
@@ -45,7 +46,7 @@
 {{end}}</ul>
 </details>
 </nav>
-{{end}}<main id="main" class="prose">
+{{end}}<main id="main" class="{{if .Create}}create{{else}}prose{{end}}"{{if .Create}} data-wasm="{{.Root}}assets/validate.wasm"{{end}}>
 {{.Body}}
 </main>
 </div>

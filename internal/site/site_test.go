@@ -21,6 +21,7 @@ const contentDir = "../../content"
 var basePages = []string{
 	"index.html", "specification/index.html", "schemas/index.html", "examples/index.html",
 	"changes/index.html", "contributing/index.html", "publishers/index.html", "players/index.html", "faq/index.html",
+	"create/index.html",
 }
 
 func buildInto(t *testing.T, spec string) string {
@@ -94,6 +95,7 @@ func checkSite(t *testing.T, out string) {
 		mustExist(t, out, p)
 	}
 	mustExist(t, out, "assets/style.css")
+	checkCreator(t, out)
 	pages := htmlFiles(t, out)
 	checkWellFormed(t, out, pages)
 	checkLinks(t, out, pages)
@@ -331,6 +333,30 @@ func checkExamples(t *testing.T, out string) {
 		}
 		if err := s.Validate(doc); err != nil {
 			t.Errorf("example %s fails its schema: %v", rel, err)
+		}
+	}
+}
+
+// checkCreator covers the manifest creator: its assets, a CSP that adds only
+// what WebAssembly needs, and no WebAssembly permission on any other page.
+func checkCreator(t *testing.T, out string) {
+	t.Helper()
+	for _, f := range []string{"assets/create.js", "assets/wasm_exec.js", "assets/validate.wasm"} {
+		mustExist(t, out, f)
+	}
+	wasm := readFile(t, filepath.Join(out, "assets/validate.wasm"))
+	if !strings.HasPrefix(wasm, "\x00asm") || len(wasm) < 1<<20 {
+		t.Errorf("validate.wasm is not a WebAssembly module of plausible size (%d bytes)", len(wasm))
+	}
+	page := readFile(t, filepath.Join(out, "create/index.html"))
+	for _, want := range []string{"script-src 'self' 'wasm-unsafe-eval'", "connect-src 'self'", `src="../assets/create.js"`, `src="../assets/wasm_exec.js"`, `data-wasm="../assets/validate.wasm"`, `id="btn-download"`, `id="publish"`, "<noscript>", `href="../examples/files/manifest-full.json"`, `aria-current="page"`} {
+		if !strings.Contains(page, want) {
+			t.Errorf("create page lacks %q", want)
+		}
+	}
+	for _, p := range htmlFiles(t, out) {
+		if p != "create/index.html" && strings.Contains(readFile(t, filepath.Join(out, p)), "wasm-unsafe-eval") {
+			t.Errorf("%s allows WebAssembly", p)
 		}
 	}
 }

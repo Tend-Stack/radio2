@@ -1,0 +1,261 @@
+<h1>Create a manifest</h1>
+<p class="lead">Fill in the form and get a valid <code>radio-manifest.json</code> for your station, then see exactly how to publish it on your own site. Everything happens in your browser: nothing is sent anywhere, and there is no account and no tracking.</p>
+<noscript>
+<div class="callout">
+<p><strong>This page needs JavaScript.</strong> The form builds your manifest and checks it with the reference validator, which runs in your browser. Without JavaScript you can still write the file by hand: read the <a href="../specification/">specification</a> and start from the <a href="../examples/files/manifest-full.json">full example manifest</a>.</p>
+</div>
+</noscript>
+<div id="app" class="creator" hidden>
+<div class="toolbar" role="group" aria-label="Draft">
+<p class="note" id="draft-note">Your draft is saved in this browser as you type.</p>
+<button type="button" id="btn-import-toggle" class="btn quiet" aria-expanded="false" aria-controls="import-panel">Import a manifest</button>
+<button type="button" id="btn-reset" class="btn quiet">Start over</button>
+</div>
+<section id="import-panel" class="card" aria-labelledby="import-h" hidden>
+<h2 id="import-h">Import an existing manifest</h2>
+<p class="help">Paste a manifest below, or open a file. It is read here in your browser and loaded into the form. Members the form has no field for are kept.</p>
+<div class="field"><label for="import-text">Manifest JSON</label>
+<textarea id="import-text" rows="6" spellcheck="false" autocomplete="off" placeholder='{ "specVersion": "0.2", ... }'></textarea></div>
+<div class="field"><label for="import-file">Or open a file</label>
+<input id="import-file" type="file" accept=".json,application/json,application/radio-manifest+json"></div>
+<p id="import-err" class="err" role="alert" hidden></p>
+<p class="actions"><button type="button" id="btn-import" class="btn primary">Load into the form</button> <button type="button" id="btn-import-cancel" class="btn quiet">Cancel</button></p>
+</section>
+<div class="cols">
+<form id="form" class="form" novalidate autocomplete="off" aria-label="Station manifest">
+
+<details class="card" open>
+<summary><h2>Station</h2></summary>
+<fieldset><legend class="sr-only">Station</legend>
+<p class="section-lead">Who you are. Players show these first.</p>
+<div class="field"><label for="f-name">Station name <span class="req">required</span></label>
+<input id="f-name" type="text" data-ptr="/name" maxlength="120" placeholder="Dune FM" aria-describedby="f-name-help"></div>
+<p id="f-name-help" class="help">Up to 120 characters.</p>
+<div class="field"><label for="f-tagline">Tagline</label>
+<input id="f-tagline" type="text" data-ptr="/tagline" maxlength="160" placeholder="Electronic music from the lakeshore"></div>
+<div class="field"><label for="f-description">Description</label>
+<textarea id="f-description" rows="3" data-ptr="/description" maxlength="4000" placeholder="Independent electronic and chillout station, with live shows every evening."></textarea></div>
+<div class="field"><label for="f-homepage">Homepage <span class="req">required</span></label>
+<input id="f-homepage" type="url" inputmode="url" data-ptr="/homepage" placeholder="https://dune.example.com/" aria-describedby="f-homepage-help"></div>
+<p id="f-homepage-help" class="help">Your station's own website. Use <code>https</code>.</p>
+<div class="grid2">
+<div class="field"><label for="f-language">Language <span class="req">required</span></label>
+<input id="f-language" type="text" list="dl-language" data-ptr="/language" placeholder="en-US" autocapitalize="off" spellcheck="false" aria-describedby="f-language-help">
+<datalist id="dl-language">
+<option value="en">English</option><option value="en-US">English (United States)</option><option value="en-GB">English (United Kingdom)</option>
+<option value="es">Spanish</option><option value="es-ES">Spanish (Spain)</option><option value="es-MX">Spanish (Mexico)</option><option value="es-DO">Spanish (Dominican Republic)</option>
+<option value="pt">Portuguese</option><option value="pt-BR">Portuguese (Brazil)</option><option value="pt-PT">Portuguese (Portugal)</option>
+<option value="fr">French</option><option value="fr-CA">French (Canada)</option><option value="de">German</option><option value="it">Italian</option>
+<option value="nl">Dutch</option><option value="sv">Swedish</option><option value="pl">Polish</option><option value="ru">Russian</option><option value="uk">Ukrainian</option>
+<option value="tr">Turkish</option><option value="ar">Arabic</option><option value="hi">Hindi</option><option value="ja">Japanese</option><option value="ko">Korean</option>
+<option value="zh">Chinese</option><option value="zh-Hans">Chinese (Simplified)</option><option value="zh-Hant">Chinese (Traditional)</option>
+</datalist></div>
+<div class="field"><label for="f-country">Country</label>
+<input id="f-country" type="text" list="dl-country" data-ptr="/country" maxlength="2" placeholder="US" autocapitalize="characters" spellcheck="false" aria-describedby="f-language-help">
+<datalist id="dl-country">
+<option value="US">United States</option><option value="GB">United Kingdom</option><option value="CA">Canada</option><option value="MX">Mexico</option>
+<option value="DO">Dominican Republic</option><option value="ES">Spain</option><option value="FR">France</option><option value="DE">Germany</option>
+<option value="IT">Italy</option><option value="NL">Netherlands</option><option value="PT">Portugal</option><option value="BR">Brazil</option>
+<option value="AR">Argentina</option><option value="CO">Colombia</option><option value="CL">Chile</option><option value="AU">Australia</option>
+<option value="NZ">New Zealand</option><option value="IN">India</option><option value="JP">Japan</option><option value="ZA">South Africa</option>
+</datalist></div>
+</div>
+<p id="f-language-help" class="help">Language is a BCP 47 tag such as <code>en</code> or <code>pt-BR</code>; pick one or type your own. Country is a two-letter code in capitals.</p>
+<div class="field"><label for="f-genre-input">Genres</label>
+<div class="chips-box"><ul id="genre-chips" class="chips" aria-label="Chosen genres"></ul>
+<input id="f-genre-input" type="text" maxlength="40" placeholder="Type a genre, press Enter" aria-describedby="f-genres-help" data-ptr="/genres" enterkeyhint="done"></div></div>
+<p id="f-genres-help" class="help">Up to 10, for example <code>electronic</code>, <code>chill</code>, <code>news</code>. Press Enter or comma to add one.</p>
+<div class="field"><label for="f-logo">Logo URL</label>
+<input id="f-logo" type="url" inputmode="url" data-ptr="/branding/logo" placeholder="https://dune.example.com/img/logo-512.png" aria-describedby="f-logo-help"></div>
+<p id="f-logo-help" class="help">A square image, at least 512 pixels wide, on your own site.</p>
+</fieldset>
+</details>
+
+<details class="card" open>
+<summary><h2>Streams</h2></summary>
+<fieldset><legend class="sr-only">Streams</legend>
+<p class="section-lead">The audio players will play. Add at least one.</p>
+<p class="help">Players try your streams in the order listed, top to bottom, so put your best one first. <strong>Opus</strong> gives the best quality for the bandwidth: an Opus stream at 96 kbit/s often sounds as good as MP3 at 128. Keep an MP3 or AAC stream as a fallback for older players.</p>
+<ol id="streams" class="rows" aria-label="Streams, in the order players try them"></ol>
+<p id="streams-empty" class="empty" hidden>No streams yet. Add your first one.</p>
+<p class="actions"><button type="button" id="btn-add-stream" class="btn">Add a stream</button></p>
+<p id="streams-err" class="err" hidden></p>
+</fieldset>
+</details>
+
+<details class="card" open>
+<summary><h2>Live now playing <span class="opt">optional</span></h2></summary>
+<fieldset><legend class="sr-only">Live now playing</legend>
+<p class="section-lead">If your site publishes what is on air, players can show the current song live.</p>
+<div class="field"><label for="f-sse">Events endpoint (server-sent events)</label>
+<input id="f-sse" type="url" inputmode="url" data-ptr="/events/sse" placeholder="https://dune.example.com/radio/events"></div>
+<div class="field"><label for="f-poll">Poll URL</label>
+<input id="f-poll" type="url" inputmode="url" data-ptr="/events/poll" placeholder="https://dune.example.com/radio/now" aria-describedby="f-poll-help"></div>
+<p id="f-poll-help" class="help">Both are needed together: players that cannot hold a live connection ask the poll URL instead.</p>
+<div class="field narrow"><label for="f-interval">Poll every (seconds)</label>
+<input id="f-interval" type="number" min="5" max="300" step="1" data-ptr="/events/pollInterval" placeholder="15"></div>
+</fieldset>
+</details>
+
+<details class="card" open>
+<summary><h2>Schedule <span class="opt">optional</span></h2></summary>
+<fieldset><legend class="sr-only">Schedule</legend>
+<p class="section-lead">Your weekly programme, so players can show what is on next.</p>
+<div class="field"><label for="f-sched-json">Schedule JSON URL</label>
+<input id="f-sched-json" type="url" inputmode="url" data-ptr="/schedule/json" placeholder="https://dune.example.com/radio/schedule"></div>
+<div class="field"><label for="f-sched-ical">iCal URL</label>
+<input id="f-sched-ical" type="url" inputmode="url" data-ptr="/schedule/ical" placeholder="https://dune.example.com/schedule.ics" aria-describedby="f-sched-help"></div>
+<p id="f-sched-help" class="help">Give at least one of the two when you add a schedule.</p>
+<div class="field"><label for="f-tz">Time zone</label>
+<input id="f-tz" type="text" list="dl-tz" data-ptr="/schedule/timeZone" placeholder="America/New_York" autocapitalize="off" spellcheck="false">
+<datalist id="dl-tz"></datalist></div>
+</fieldset>
+</details>
+
+<details class="card" open>
+<summary><h2>Contact <span class="opt">optional</span></h2></summary>
+<fieldset><legend class="sr-only">Contact</legend>
+<p class="section-lead">Public contact details are opt-in. Nothing here is published unless you tick the box.</p>
+<div class="check"><input id="f-contact-on" type="checkbox"><label for="f-contact-on">Include contact details in the public manifest</label></div>
+<div id="contact-fields" class="indent" hidden>
+<p class="help">Anyone, including bots, can read a published manifest. Use an address you are happy to make public.</p>
+<div class="field"><label for="f-email">Email</label>
+<input id="f-email" type="email" data-ptr="/contact/email" placeholder="studio@dune.example.com"></div>
+<div class="field"><label for="f-phone">Phone</label>
+<input id="f-phone" type="tel" data-ptr="/contact/phone" placeholder="+1 555 0100"></div>
+<div class="field"><label for="f-requests">Requests page URL</label>
+<input id="f-requests" type="url" inputmode="url" data-ptr="/contact/requestsUrl" placeholder="https://dune.example.com/request"></div>
+<h3 class="sub">Social links</h3>
+<ul id="social" class="rows" aria-label="Social links"></ul>
+<p class="actions"><button type="button" id="btn-add-social" class="btn">Add a link</button></p>
+</div>
+</fieldset>
+</details>
+
+<details class="card">
+<summary><h2>Advanced: listener support <span class="opt">optional</span></h2></summary>
+<fieldset><legend class="sr-only">Listener support</legend>
+<p class="section-lead">Let listeners send you a few sats while they listen.</p>
+<p class="help">Payments go wallet to wallet, straight from the listener's app to the addresses below. Radio 2.0 never holds, sees or routes any money. Add one or more recipients and say how the payment is split.</p>
+<div class="grid2">
+<div class="field"><label for="f-vmethod">Payment method</label>
+<select id="f-vmethod" data-ptr="/value/method"><option value="lnaddress">Lightning address (name@wallet.example)</option><option value="keysend">Keysend (node public key)</option></select></div>
+<div class="field"><label for="f-vsuggested">Suggested amount per minute</label>
+<input id="f-vsuggested" type="text" inputmode="decimal" data-ptr="/value/suggested" placeholder="0.00000005000" aria-describedby="f-vsuggested-help"></div>
+</div>
+<p id="f-vsuggested-help" class="help">Optional, in bitcoin, as a plain decimal number.</p>
+<ul id="recipients" class="rows" aria-label="Recipients"></ul>
+<p id="split-total" class="help" aria-live="polite"></p>
+<p class="actions"><button type="button" id="btn-add-recipient" class="btn">Add a recipient</button></p>
+<p id="recipients-err" class="err" hidden></p>
+</fieldset>
+</details>
+
+<details class="card" open>
+<summary><h2>Identity</h2></summary>
+<fieldset><legend class="sr-only">Identity</legend>
+<p class="section-lead">How the world recognises your station. Set once, then leave alone.</p>
+<div class="field"><label for="f-guid">Station ID (guid)</label>
+<input id="f-guid" type="text" data-ptr="/guid" spellcheck="false" autocapitalize="off" aria-describedby="f-guid-help"></div>
+<p id="f-guid-help" class="help"><strong>Keep this forever.</strong> It was generated in your browser. It identifies your station even if your domain changes, so save it, and never reuse it for another station.</p>
+<div class="field"><label for="f-manifesturl">Manifest URL <span class="req">required</span></label>
+<input id="f-manifesturl" type="url" inputmode="url" data-ptr="/manifestUrl" aria-describedby="f-manifesturl-help" placeholder="https://dune.example.com/.well-known/radio-manifest.json"></div>
+<p id="f-manifesturl-help" class="help">Where the file will live. It follows your homepage until you edit it. <button type="button" id="btn-url-reset" class="linklike" hidden>Use the suggested address again</button></p>
+<div class="check"><input id="f-locked" type="checkbox" data-ptr="/locked" aria-describedby="f-locked-help"><label for="f-locked">Lock this manifest</label></div>
+<p id="f-locked-help" class="help">A locked manifest tells directories that this file is the only source of truth: they must not overwrite your details with their own. Leave it off if you are just trying things out.</p>
+</fieldset>
+</details>
+</form>
+
+<aside class="side" aria-label="Preview and output">
+<div class="card sticky">
+<div class="side-head"><h2 id="preview-h">Your manifest</h2>
+<p id="status" class="status-chip" role="status" aria-live="polite">Start by naming your station.</p></div>
+<ul id="problems" class="problems" aria-label="Things to fix" hidden></ul>
+<div class="code-wrap"><pre class="preview" tabindex="0" aria-labelledby="preview-h"><code id="preview">{}</code></pre></div>
+<p class="actions"><button type="button" id="btn-download" class="btn primary" aria-describedby="dl-hint">Download radio-manifest.json</button> <button type="button" id="btn-copy" class="btn">Copy</button></p>
+<p id="dl-hint" class="help">Checked by the reference validator, running in your browser.</p>
+</div>
+</aside>
+</div>
+
+<section id="publish" class="card publish" aria-labelledby="publish-h" hidden>
+<h2 id="publish-h">Publish it</h2>
+<p class="section-lead">Your manifest is valid. Four short steps put it where players can find it.</p>
+<ol class="steps">
+<li><h3>Upload the file</h3>
+<p>Save <code>radio-manifest.json</code> on your web server so that this address returns it:</p>
+<div class="snippet"><pre><code id="pub-url"></code></pre></div>
+<p>That means a folder named <code>.well-known</code> in your site's root, holding the file. Serve it as <code>application/radio-manifest+json</code> or <code>application/json</code>, and send <code>Access-Control-Allow-Origin: *</code> so web players on other sites can read it.</p>
+<details class="hosts"><summary>Hints for common hosts</summary>
+<ul>
+<li><strong>Your own server (nginx, Apache, Caddy):</strong> create <code>.well-known/</code> in the web root and copy the file in.</li>
+<li><strong>WordPress and shared hosting:</strong> use the file manager or FTP to create <code>.well-known</code> in the same folder as <code>wp-config.php</code>, and upload the file there.</li>
+<li><strong>GitHub Pages:</strong> commit <code>.well-known/radio-manifest.json</code>, and add an empty <code>.nojekyll</code> file so the dot-folder is published.</li>
+<li><strong>Netlify, Cloudflare Pages, Vercel:</strong> put the file at <code>.well-known/radio-manifest.json</code> inside your published folder (for Vercel and Next.js, inside <code>public/</code>).</li>
+<li><strong>Site builders that do not allow <code>/.well-known/</code>:</strong> ask their support, or host the file elsewhere and redirect the address above to it with a 301.</li>
+</ul></details></li>
+<li><h3>Add one line to your homepage</h3>
+<p>Paste this inside the <code>&lt;head&gt;</code> of your homepage so players that start from your website can find the manifest:</p>
+<div class="snippet"><pre><code id="pub-link"></code></pre></div></li>
+<li><h3>Optional: send the manifest address with your streams</h3>
+<p>Add this HTTP header to every stream response, so players that only know a stream address find it too:</p>
+<div class="snippet"><pre><code id="pub-header"></code></pre></div>
+<label for="host-pick" class="inline">Copy-ready setting for</label>
+<select id="host-pick"><option value="icecast">Icecast</option><option value="nginx">nginx</option><option value="apache">Apache</option><option value="caddy">Caddy</option><option value="cloudflare">Cloudflare</option></select>
+<div class="snippet"><pre><code id="pub-host"></code></pre></div>
+<p id="pub-host-note" class="help"></p></li>
+<li><h3>Check it</h3>
+<p>Install the reference tool once, then ask it to validate your published file and to find it from your homepage:</p>
+<div class="snippet"><pre><code id="pub-check"></code></pre></div></li>
+</ol>
+<p class="tendcast">Using TendCast? It publishes this automatically.</p>
+</section>
+</div>
+
+<template id="tpl-stream">
+<li class="row" data-row="stream"><fieldset><legend>Stream <span class="n"></span></legend>
+<div class="field"><label for="s-url-@">Stream URL <span class="req">required</span></label>
+<input id="s-url-@" type="url" inputmode="url" data-sub="url" placeholder="https://stream.dune.example.com/live.opus"></div>
+<div class="field"><label for="s-fmt-@">Format</label>
+<select id="s-fmt-@" data-role="format" aria-describedby="s-fmthint-@">
+<option value="mp3">MP3</option><option value="aac">AAC</option><option value="aacp">AAC+ (HE-AAC)</option><option value="opus">Opus (Ogg)</option><option value="flac">FLAC</option><option value="hls">HLS</option><option value="other">Other</option>
+</select></div>
+<p id="s-fmthint-@" class="help fmt-hint"></p>
+<div class="field" data-role="mime-wrap" hidden><label for="s-mime-@">MIME type</label>
+<input id="s-mime-@" type="text" data-sub="mimeType" placeholder="audio/x-example" autocapitalize="off" spellcheck="false"></div>
+<div class="grid3">
+<div class="field"><label for="s-br-@">Bitrate (kbit/s)</label><input id="s-br-@" type="number" min="1" step="1" data-sub="bitrate" placeholder="96"></div>
+<div class="field"><label for="s-sr-@">Sample rate (Hz)</label><input id="s-sr-@" type="number" min="1" step="1" data-sub="sampleRate" placeholder="48000"></div>
+<div class="field"><label for="s-ch-@">Channels</label><input id="s-ch-@" type="number" min="1" max="8" step="1" data-sub="channels" placeholder="2"></div>
+</div>
+<div class="check"><input id="s-def-@" type="radio" name="default-stream" data-role="default"><label for="s-def-@">Default stream</label></div>
+<div class="row-tools" role="group" aria-label="Arrange this stream">
+<button type="button" class="btn small" data-act="up">Move up</button>
+<button type="button" class="btn small" data-act="down">Move down</button>
+<button type="button" class="btn small danger" data-act="remove">Remove</button>
+</div>
+</fieldset></li>
+</template>
+
+<template id="tpl-social">
+<li class="row" data-row="social"><fieldset><legend>Link <span class="n"></span></legend>
+<div class="grid2">
+<div class="field"><label for="l-label-@">Label</label><input id="l-label-@" type="text" data-sub="label" maxlength="80" placeholder="Fediverse"></div>
+<div class="field"><label for="l-url-@">Address</label><input id="l-url-@" type="url" inputmode="url" data-sub="url" placeholder="https://social.example.net/@dunefm"></div>
+</div>
+<div class="row-tools"><button type="button" class="btn small danger" data-act="remove">Remove</button></div>
+</fieldset></li>
+</template>
+
+<template id="tpl-recipient">
+<li class="row" data-row="recipient"><fieldset><legend>Recipient <span class="n"></span></legend>
+<div class="grid2">
+<div class="field"><label for="r-name-@">Name</label><input id="r-name-@" type="text" data-sub="name" maxlength="120" placeholder="Dune FM"></div>
+<div class="field"><label for="r-addr-@">Address <span class="req">required</span></label><input id="r-addr-@" type="text" data-sub="address" autocapitalize="off" spellcheck="false" placeholder="station@wallet.example.com"></div>
+</div>
+<div class="field narrow"><label for="r-split-@">Split (shares)</label><input id="r-split-@" type="number" min="0" step="1" data-sub="split" placeholder="90" aria-describedby="r-splithelp-@"></div>
+<p id="r-splithelp-@" class="help split-help"></p>
+<div class="row-tools"><button type="button" class="btn small danger" data-act="remove">Remove</button></div>
+</fieldset></li>
+</template>
