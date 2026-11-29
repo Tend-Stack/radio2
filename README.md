@@ -6,17 +6,32 @@ Radio 2.0 is a small open standard for live internet radio. A station publishes 
 
 It sits next to what radio already uses. ICY metadata and Icecast or SHOUTcast streams keep working unchanged; the manifest adds identity, richer metadata, timing and discovery.
 
+## Read it on the site
+
+The website renders everything in this repository with a table of contents, linked headings and highlighted examples, and adds guides that are not in the repository files.
+
+| If you want to | Start here |
+| --- | --- |
+| Get the idea in two minutes | [Home](https://radio2.org/#the-quick-idea), then the [FAQ](https://radio2.org/faq/) |
+| Publish a manifest for your station | [Guide for publishers](https://radio2.org/publishers/): [write it](https://radio2.org/publishers/#1-write-the-manifest), [serve it](https://radio2.org/publishers/#2-serve-it-from-your-own-domain), [make it discoverable](https://radio2.org/publishers/#3-make-it-discoverable) |
+| Build one without writing JSON by hand | [Create a manifest](https://radio2.org/create/) (runs the reference validator in your browser) |
+| Read manifests in a player or directory | [Guide for players](https://radio2.org/players/): [find it](https://radio2.org/players/#find-the-manifest), [read it](https://radio2.org/players/#read-it), [live information](https://radio2.org/players/#live-information) |
+| Read the full standard | [Specification](https://radio2.org/specification/) and its [conformance checklist](https://radio2.org/specification/#12-conformance-checklist) |
+| Look up a schema or an example | [Schemas](https://radio2.org/schemas/), [examples](https://radio2.org/examples/) |
+| See what changed between drafts | [Changes](https://radio2.org/changes/) |
+| Help shape the draft | [Contributing](https://radio2.org/contributing/#ways-to-help) |
+
 ## What is here
 
-| Path | What it is |
-| --- | --- |
-| [`SPECIFICATION.md`](SPECIFICATION.md) | The specification, version 0.2.4-draft. |
-| [`schema/`](schema/) | JSON Schemas (2020-12) for the manifest, live events and the schedule document. |
-| [`examples/`](examples/) | Manifests (minimal; FM + HD + web; DAB+ only; internet only), a schedule and one file per event type. All validate against the schemas; their guids are for documentation only. |
-| [`appendix/directory-storage.md`](appendix/directory-storage.md) | One way a directory may store the manifests it reads (not part of the standard). |
-| [`CHANGES-FROM-DRAFT.md`](CHANGES-FROM-DRAFT.md) | What changed from the earlier 1.1.0 draft, and why. |
-| [`site/`](site/) | Source of the website at https://radio2.org, built from this repository. |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md), [`LICENSE`](LICENSE) | How to propose changes; MIT licence. |
+| Path | What it is | On the site |
+| --- | --- | --- |
+| [`SPECIFICATION.md`](SPECIFICATION.md) | The specification, version 0.2.4-draft. | [Specification](https://radio2.org/specification/) |
+| [`schema/`](schema/) | JSON Schemas (2020-12) for the manifest, live events and the schedule document. | [Schemas](https://radio2.org/schemas/) |
+| [`examples/`](examples/) | Manifests (minimal; FM + HD + web; DAB+ only; internet only), a schedule and one file per event type. All validate against the schemas; their guids are for documentation only. | [Examples](https://radio2.org/examples/) |
+| [`appendix/directory-storage.md`](appendix/directory-storage.md) | One way a directory may store the manifests it reads (not part of the standard). | [Directory storage](https://radio2.org/appendix/directory-storage/) |
+| [`CHANGES-FROM-DRAFT.md`](CHANGES-FROM-DRAFT.md) | What changed from the earlier 1.1.0 draft, and why. | [Changes](https://radio2.org/changes/) |
+| [`site/`](site/) | Source of the website at https://radio2.org, built from this repository. | [radio2.org](https://radio2.org) |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md), [`LICENSE`](LICENSE) | How to propose changes; MIT licence. | [Contributing](https://radio2.org/contributing/) |
 
 ## Reference implementation
 
@@ -44,12 +59,12 @@ res, err := discover.New(discover.Config{}).Discover(ctx, "https://radio.example
 
 ## In one minute
 
-- **One format:** JSON, with a published schema.
-- **Discovery:** `/.well-known/radio-manifest.json`, an HTML `<link rel="alternate" type="application/radio-manifest+json">`, and a `Link: <...>; rel="radio-manifest"` header on stream responses, so a player that only has a stream URL can find the station.
-- **Ownership:** a manifest counts only when the station's homepage origin serves or links it; `locked` stops directories from moving a station automatically.
-- **Live events:** Server-Sent Events with typed events (`now_playing`, `show_change`, `live_start`, `live_end`, `schedule_change`, `value_change`), ids for resume, a heartbeat, a poll fallback with the same JSON, and air times so players show a title when the listener hears it.
-- **Support:** a `value` block in the shape of Podcasting 2.0 `<podcast:value>`, paid wallet to wallet. Nobody in between holds money.
-- **Visual radio:** optional fields only in this version.
+- **One format:** JSON, with a published schema ([section 2](https://radio2.org/specification/#2-the-manifest), [schemas](https://radio2.org/schemas/)).
+- **Discovery:** `/.well-known/radio-manifest.json`, an HTML `<link rel="alternate" type="application/radio-manifest+json">`, and a `Link: <...>; rel="radio-manifest"` header on stream responses, so a player that only has a stream URL can find the station ([section 3](https://radio2.org/specification/#3-discovery)).
+- **Ownership:** a manifest counts only when the station's homepage origin serves or links it; `locked` stops directories from moving a station automatically ([section 4](https://radio2.org/specification/#4-identity-ownership-and-moves)).
+- **Live events:** Server-Sent Events with typed events (`now_playing`, `show_change`, `live_start`, `live_end`, `schedule_change`, `value_change`), ids for resume, a heartbeat, a poll fallback with the same JSON, and air times so players show a title when the listener hears it ([section 5](https://radio2.org/specification/#5-live-events)).
+- **Support:** a `value` block in the shape of Podcasting 2.0 `<podcast:value>`, paid wallet to wallet. Nobody in between holds money ([section 8](https://radio2.org/specification/#8-listener-support-value-for-value)).
+- **Visual radio:** optional fields only in this version ([section 9](https://radio2.org/specification/#9-visual-radio-optional-delivery-deferred)).
 
 ## How it relates to Podcasting 2.0 `liveItem`
 
@@ -65,10 +80,10 @@ The two work together: a station that also publishes a podcast feed can announce
 
 ## Status
 
-This is a working draft. Nothing is stable, and nothing here has been registered with IANA yet (see section 11 of the specification).
+This is a working draft. Nothing is stable, and nothing here has been registered with IANA yet (see [section 11](https://radio2.org/specification/#11-open-issues-for-this-draft) of the specification).
 
 - **Home:** [radio2.org](https://radio2.org) hosts the specification, and the schemas at their `$id` addresses (`https://radio2.org/schema/v0.2/`).
-- **Reference implementations are planned, not published.** There is no SDK, package or library for this standard yet. A Go library and validator are planned, as is publisher support in TendCast (radio automation software by TEND STACK LLC) and reader support in a station directory.
+- **Reference implementation:** the Go library and `radio2` command line tool described above are in this repository; there are no packaged releases or SDKs in other languages yet. Publisher support in TendCast (radio automation software by TEND STACK LLC) and reader support in a station directory are planned.
 
 ## Licence
 
