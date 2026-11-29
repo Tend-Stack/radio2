@@ -40,6 +40,8 @@ draft: true
 - `<spec>/schema/*.schema.json`: copied to `public/schema/v0.2/`, so the `$id` URLs resolve once the domain is live.
 - `<spec>/examples/**/*.json`: highlighted at build time and copied to `public/examples/files/`.
 
+Also written at the root: `sitemap.xml` (every page except `404.html`; `lastmod` only for blog posts, from their date), `robots.txt` (allow all, points at the sitemap; Cloudflare adds its managed block in front) and `404.html` (served by GitHub Pages for any missing path, so it uses root-relative links). Every other page carries `<link rel="canonical">` and `og:url`, built from the base URL.
+
 ## Test
 
 ```

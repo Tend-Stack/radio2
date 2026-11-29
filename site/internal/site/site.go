@@ -46,8 +46,9 @@ type Page struct {
 	Body               template.HTML
 	TOC                []TOCItem
 	Home               bool
-	Wide               bool // use the full content width
-	Create             bool // the manifest creator: wide layout, WebAssembly CSP, its own scripts
+	Wide               bool   // use the full content width
+	Create             bool   // the manifest creator: wide layout, WebAssembly CSP, its own scripts
+	Canonical          string // absolute URL of the page; empty on 404.html
 }
 
 // Schema describes one published JSON Schema file.
@@ -81,6 +82,7 @@ type builder struct {
 	opt   Options
 	tmpl  *template.Template
 	count int
+	slugs []string // every slug written, for the sitemap
 }
 
 // Build writes the whole site and returns the number of HTML pages.
@@ -110,7 +112,7 @@ func Build(opt Options) (int, error) {
 			return 0, err
 		}
 	}
-	steps := []func() error{b.contentPages, b.blogPages, b.specPage, b.changesPage, b.appendixPages, b.schemaPages, b.examplePages, b.brandPage, b.createPage, b.wasmAssets}
+	steps := []func() error{b.contentPages, b.blogPages, b.specPage, b.changesPage, b.appendixPages, b.schemaPages, b.examplePages, b.brandPage, b.createPage, b.wasmAssets, b.notFoundPage, b.sitemapAndRobots}
 	for _, s := range steps {
 		if err := s(); err != nil {
 			return 0, err
@@ -128,6 +130,8 @@ func rootFor(slug string) string {
 
 func (b *builder) write(slug string, p Page) error {
 	p.Root = rootFor(slug)
+	p.Canonical = b.baseURL() + "/" + slug
+	b.slugs = append(b.slugs, slug)
 	dir := filepath.Join(b.opt.OutDir, filepath.FromSlash(slug))
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err

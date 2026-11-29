@@ -22,6 +22,7 @@ var basePages = []string{
 	"index.html", "specification/index.html", "schemas/index.html", "examples/index.html",
 	"changes/index.html", "contributing/index.html", "publishers/index.html", "players/index.html", "faq/index.html",
 	"create/index.html", "blog/index.html", "blog/one-repository/index.html", "blog/feed.xml",
+	"sitemap.xml", "robots.txt", "404.html",
 }
 
 func buildInto(t *testing.T, spec string) string {
@@ -247,7 +248,12 @@ func checkLinks(t *testing.T, out string, pages []string) {
 				continue
 			}
 			target := p
-			if u.Path != "" {
+			if strings.HasPrefix(u.Path, "/") {
+				target = strings.TrimPrefix(path.Clean(u.Path), "/")
+				if strings.HasSuffix(u.Path, "/") {
+					target = path.Join(target, "index.html")
+				}
+			} else if u.Path != "" {
 				target = path.Join(path.Dir(p), u.Path)
 				if strings.HasSuffix(u.Path, "/") || u.Path == "." || u.Path == "./" {
 					target = path.Join(target, "index.html")
