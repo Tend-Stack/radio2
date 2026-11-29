@@ -41,6 +41,7 @@ The website renders everything in this repository with a table of contents, link
 | [`CHANGES-FROM-DRAFT.md`](CHANGES-FROM-DRAFT.md) | What changed from the earlier 1.1.0 draft, and why. | [Changes](https://radio2.org/changes/) |
 | [`site/`](site/) | Source of the website at https://radio2.org, built from this repository. | [radio2.org](https://radio2.org) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`LICENSE`](LICENSE) | How to propose changes; MIT licence. | [Contributing](https://radio2.org/contributing/) |
+| [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`SECURITY.md`](SECURITY.md), [`SUPPORT.md`](SUPPORT.md) | Community rules, how to report a vulnerability, where to ask questions. | |
 
 ## Reference implementation
 
@@ -91,6 +92,7 @@ The two work together: a station that also publishes a podcast feed can announce
 
 This is a working draft. Nothing is stable, and nothing here has been registered with IANA yet (see [section 11](https://radio2.org/specification/#11-open-issues-for-this-draft) of the specification).
 
+- **Community:** questions and ideas go to [Discussions](https://github.com/Tend-Stack/radio2/discussions); the [wiki](https://github.com/Tend-Stack/radio2/wiki) lists implementations.
 - **Home:** [radio2.org](https://radio2.org) hosts the specification, and the schemas at their `$id` addresses (`https://radio2.org/schema/v0.2/`).
 - **Reference implementation:** the Go library and `radio2` command line tool described above are in this repository; there are no packaged releases or SDKs in other languages yet. Publisher support in TendCast (radio automation software by TEND STACK LLC) and reader support in a station directory are planned.
 

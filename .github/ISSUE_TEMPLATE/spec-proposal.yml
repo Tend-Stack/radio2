@@ -1,0 +1,46 @@
+name: Specification proposal
+description: Propose a change to the specification, the schemas or the examples.
+labels: ["spec", "proposal"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What can a publisher or a consumer not do today, or do badly?
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed change
+      description: What should the specification say? Suggested text is welcome.
+    validations:
+      required: true
+  - type: input
+    id: sections
+    attributes:
+      label: Affected sections
+      description: Specification sections, schemas and examples that would change.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact on publishers and consumers
+      description: What must existing manifests, players and directories do?
+    validations:
+      required: true
+  - type: textarea
+    id: compat
+    attributes:
+      label: Backwards compatibility in 0.x
+      description: While the version starts with 0., any release may change anything. Say what breaks, if anything.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Process
+      options:
+        - label: I have read CONTRIBUTING.md.
+          required: true
+        - label: I understand that changes to the data model or to a MUST rule stay open for 30 days.
+          required: true

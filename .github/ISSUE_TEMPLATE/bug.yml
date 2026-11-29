@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in the library, CLI, schemas, examples or website does not work.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Go library manifest
+        - Go library discover
+        - radio2 CLI
+        - JSON Schemas
+        - examples
+        - website
+        - in-browser validator or create page
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: A tag or a commit hash.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: textarea
+    id: manifest
+    attributes:
+      label: Manifest snippet
+      description: Remove anything private.
+      render: json

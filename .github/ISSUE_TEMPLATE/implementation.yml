@@ -1,0 +1,45 @@
+name: Tell us about an implementation
+description: You built or are building something that uses Radio 2.0.
+labels: ["implementation"]
+body:
+  - type: markdown
+    attributes:
+      value: We may list it on the wiki Implementations page (https://github.com/Tend-Stack/radio2/wiki).
+  - type: input
+    id: name
+    attributes:
+      label: Name
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - publisher
+        - player
+        - directory
+        - streaming server
+        - library
+        - other
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Specification version
+      placeholder: 0.2.4-draft
+  - type: textarea
+    id: worked
+    attributes:
+      label: What worked
+  - type: textarea
+    id: hard
+    attributes:
+      label: What was hard

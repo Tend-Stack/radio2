@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use this specification, please cite it as below.
+title: Radio 2.0 station manifest
+type: software
+authors:
+  - name: TEND STACK LLC and Radio 2.0 contributors
+license: MIT
+repository-code: https://github.com/Tend-Stack/radio2
+url: https://radio2.org
+version: 0.2.4-draft
+date-released: 2026-11-29
+keywords:
+  - radio
+  - internet radio
+  - streaming
+  - metadata
+  - specification
+  - json

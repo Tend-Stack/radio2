@@ -1,0 +1,21 @@
+name: Specification editorial fix
+description: A typo, a broken link or unclear wording.
+labels: ["spec", "editorial"]
+body:
+  - type: input
+    id: section
+    attributes:
+      label: Section
+      description: Section number or heading, or a link.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or unclear
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested text
