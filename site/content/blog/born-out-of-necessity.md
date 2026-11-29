@@ -5,6 +5,8 @@ description: Wilkin Santana on the dead stream links and blurry logos that led h
 author: Wilkin Santana
 ---
 
+![Radio 2.0](../../brand/badges/radio2-badge-station-orange-240@2x.png)
+
 You know the moment. You press play on a station you love and get nothing: a spinner, then silence. Or the station plays, but the logo next to it is a blurry square that looks like it was photocopied ten times, or belongs to a name the station dropped years ago.
 
 I have seen that moment more times than I can count. For a long time I thought it was just how internet radio works. It isn't. It is a problem with a fix, and this post is about where that fix came from.
