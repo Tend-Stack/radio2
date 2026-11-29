@@ -1,7 +1,7 @@
 name: Publish site
 
-# Publishes the coming-soon page to GitHub Pages (radio2.org) until the full
-# site replaces it; then this uploads the generated site instead.
+# Builds the site from this repository and the specification repository and
+# publishes it to GitHub Pages (radio2.org).
 on:
   push:
     branches: [main]
@@ -24,19 +24,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      # Alternative, for when the full site is ready: the owner uncomments the
-      # steps below, removes the coming-soon upload, and sets `path: public`.
-      # (public/ has no CNAME; copy coming-soon/CNAME into it, as shown.)
-      # - uses: actions/setup-go@v5
-      #   with:
-      #     go-version-file: go.mod
-      # - run: git clone --depth 1 https://github.com/Tend-Stack/radio2.git ../spec
-      # - run: go test ./...
-      # - run: go run ./cmd/build -spec ../spec -out public
-      # - run: cp coming-soon/CNAME coming-soon/.nojekyll public/
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: git clone --depth 1 https://github.com/Tend-Stack/radio2.git ../spec
+      - run: go test ./...
+      - run: go run ./cmd/build -spec ../spec -out public
+      - run: cp coming-soon/CNAME coming-soon/.nojekyll public/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: coming-soon # owner switches to `public` when the site is ready
+          path: public
       - id: deployment
         uses: actions/deploy-pages@v4

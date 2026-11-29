@@ -4,7 +4,7 @@ description: How to comment on and contribute to the Radio 2.0 draft.
 ---
 # Contributing
 
-Radio 2.0 v0.2.0 is a **request for comments**. The most useful contribution right now is to read the [specification](/specification/), try to publish or read a manifest, and tell us where it was unclear, wrong or missing something your station or app needs.
+Radio 2.0 v0.2.1 is a **request for comments**. The most useful contribution right now is to read the [specification](/specification/), try to publish or read a manifest, and tell us where it was unclear, wrong or missing something your station or app needs.
 
 ## Ways to help
 

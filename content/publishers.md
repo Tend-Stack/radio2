@@ -6,7 +6,7 @@ description: How a station publishes a Radio 2.0 manifest and makes it discovera
 
 A publisher is whoever runs a station: a broadcaster, a hobbyist, or the software that hosts the station for them. Publishing takes two steps: write the manifest, then make it easy to find.
 
-This page is a friendly summary of the v0.2.0 draft. If it disagrees with the [specification](/specification/), the specification wins.
+This page is a friendly summary of the v0.2.1 draft. If it disagrees with the [specification](/specification/), the specification wins.
 
 ## 1. Write the manifest
 

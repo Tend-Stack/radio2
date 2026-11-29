@@ -1,6 +1,6 @@
 ---
 title: Radio 2.0
-description: Radio 2.0 is an open, publisher-hosted manifest for internet radio stations. Draft specification v0.2.0, request for comments.
+description: Radio 2.0 is an open, publisher-hosted manifest for internet radio stations. Draft specification v0.2.1, request for comments.
 ---
 # Radio 2.0
 
@@ -8,7 +8,7 @@ description: Radio 2.0 is an open, publisher-hosted manifest for internet radio 
 
 A station publishes one JSON file on its own domain. It says who the station is, how to hear it, what is playing, and how to reach or support it. Players and directories read that file instead of each keeping their own copy of the station.
 
-The specification is at **v0.2.0 draft, request for comments**. It is not final, and nothing here should be read as a finished standard. radio2.org is the planned home of this site and may not be live yet.
+The specification is at **v0.2.1 draft, request for comments**. It is not final, and nothing here should be read as a finished standard.
 
 ## The quick idea
 
