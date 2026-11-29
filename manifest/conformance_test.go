@@ -397,12 +397,12 @@ func TestCountries(t *testing.T) {
 	if len(countries) != 249 {
 		t.Fatalf("%d country codes, want 249", len(countries))
 	}
-	for _, c := range []string{"GB", "US", "DO", "AQ", "SS", "BQ"} {
+	for _, c := range []string{"GB", "US", "DO", "AQ", "SS", "BQ", "XK"} {
 		if !IsCountry(c) {
 			t.Errorf("%s should be a country", c)
 		}
 	}
-	for _, c := range []string{"UK", "EU", "EL", "XK", "ZZ", "gb", "AN"} {
+	for _, c := range []string{"UK", "EU", "EL", "ZZ", "gb", "AN"} {
 		if IsCountry(c) {
 			t.Errorf("%s should not be a country", c)
 		}

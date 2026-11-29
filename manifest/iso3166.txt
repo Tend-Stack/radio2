@@ -1,4 +1,4 @@
-# ISO 3166-1 alpha-2: the 249 officially assigned country codes, one per line.
+# ISO 3166-1 alpha-2: the 249 officially assigned country codes, plus XK (Kosovo, user-assigned but in wide use), one per line.
 # Taken from iso3166.tab of the IANA time zone database (public domain).
 AD
 AE
@@ -244,6 +244,7 @@ VN
 VU
 WF
 WS
+XK
 YE
 YT
 ZA

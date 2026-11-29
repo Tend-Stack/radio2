@@ -24,7 +24,7 @@ ICY metadata and the Icecast and SHOUTcast protocols stay as they are. The manif
 - Times are [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) strings. URLs in a manifest are absolute.
 - **Validators are strict, consumers are lenient.** The schemas allow no members beyond those defined here (in a manifest, except inside `extensions`). A validator checking a document against this version MUST report any other member as an error, so publishers find typos. A consumer reading documents to use them MUST ignore members it does not know, so a document of a later minor version still works for it. The same split applies to events and schedule documents.
 - Text fields are plain text. Consumers MUST NOT interpret them as HTML.
-- Every country code (`country`, `area.country`, `address.country`, and the country part of a regulator `authority`) MUST be an officially assigned ISO 3166-1 alpha-2 code. Reserved codes are not: `UK` is written `GB`, and `EU` and other regional codes are not countries (a regional or international regulator uses `int`). Validators check codes against the ISO list.
+- Every country code (`country`, `area.country`, `address.country`, and the country part of a regulator `authority`) MUST be an officially assigned ISO 3166-1 alpha-2 code, or `XK` for Kosovo (user-assigned, but the code in common use there). Reserved codes are not: `UK` is written `GB`, and `EU` and other regional codes are not countries (a regional or international regulator uses `int`). Validators check codes against the ISO list.
 
 ### 2.2 Root members
 
