@@ -4,7 +4,7 @@ description: How a player or directory finds and reads a Radio 2.0 manifest.
 ---
 # For players and directories
 
-A reader is any program that wants station details: a listening app, a smart speaker, a directory, a crawler. This page summarises the v0.2.3 draft. The [specification](/specification/) is the reference.
+A reader is any program that wants station details: a listening app, a smart speaker, a directory, a crawler. This page summarises the v0.2.4 draft. The [specification](/specification/) is the reference.
 
 ## Find the manifest
 
