@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://radio2.org">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="site/internal/site/assets/brand/mark/radio2-mark-color-dark.svg">
+      <img src="site/internal/site/assets/brand/mark/radio2-mark-color.svg" alt="Radio 2.0" width="112" height="112">
+    </picture>
+  </a>
+</p>
+
 # Radio 2.0 station manifest (working draft 0.2)
 
 Radio 2.0 lives at [radio2.org](https://radio2.org).
