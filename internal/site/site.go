@@ -8,6 +8,7 @@ import (
 	"html/template"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -42,6 +43,7 @@ type Page struct {
 	TOC                []TOCItem
 	Home               bool
 	Wide               bool // use the full content width
+	Create             bool // the manifest creator: wide layout, WebAssembly CSP, its own scripts
 }
 
 // Schema describes one published JSON Schema file.
@@ -61,6 +63,7 @@ var nav = []navEntry{
 	{"specification", "Specification", "specification/"},
 	{"schemas", "Schemas", "schemas/"},
 	{"examples", "Examples", "examples/"},
+	{"create", "Create", "create/"},
 	{"publishers", "For publishers", "publishers/"},
 	{"players", "For players", "players/"},
 	{"changes", "Changes", "changes/"},
@@ -96,13 +99,13 @@ func Build(opt Options) (int, error) {
 	if b.tmpl, err = template.New("layout").Funcs(funcs).Parse(string(layout)); err != nil {
 		return 0, err
 	}
-	for _, f := range []string{"style.css", "copy.js", "icon.svg", "icon-32.png", "icon-512.png", "apple-touch-icon.png", "og.png"} {
+	for _, f := range []string{"style.css", "copy.js", "icon.svg", "icon-32.png", "icon-512.png", "apple-touch-icon.png", "og.png", "create.js"} {
 		data, _ := assets.ReadFile("assets/" + f)
 		if err := os.WriteFile(filepath.Join(opt.OutDir, "assets", f), data, 0o644); err != nil {
 			return 0, err
 		}
 	}
-	steps := []func() error{b.contentPages, b.specPage, b.changesPage, b.appendixPages, b.schemaPages, b.examplePages, b.brandPage}
+	steps := []func() error{b.contentPages, b.specPage, b.changesPage, b.appendixPages, b.schemaPages, b.examplePages, b.brandPage, b.createPage, b.wasmAssets}
 	for _, s := range steps {
 		if err := s(); err != nil {
 			return 0, err
@@ -212,7 +215,7 @@ func (b *builder) specPage() error {
 		}
 		body += "</ul>\n"
 	}
-	return b.write("specification/", Page{Title: "Specification", Description: "The Radio 2.0 specification, v0.2.1 draft, request for comments.", Nav: "specification", Body: template.HTML(body), TOC: toc})
+	return b.write("specification/", Page{Title: "Specification", Description: "The Radio 2.0 specification, v0.2.2 draft, request for comments.", Nav: "specification", Body: template.HTML(body), TOC: toc})
 }
 
 func (b *builder) changesPage() error {
@@ -223,7 +226,7 @@ func (b *builder) changesPage() error {
 		return err
 	}
 	return b.markdownPage("changes/", "changes", "Changes",
-		"What changed between the earlier Radio 2.0 draft and v0.2.1.", src, specLinks(rootFor("changes/"), ""), true)
+		"What changed between the earlier Radio 2.0 draft and v0.2.2.", src, specLinks(rootFor("changes/"), ""), true)
 }
 
 func (b *builder) appendixPages() error {
@@ -269,7 +272,7 @@ func (b *builder) schemaPages() error {
 		list = append(list, Schema{File: filepath.Base(f), Title: meta.Title, ID: meta.ID, Description: meta.Description})
 	}
 	var sb strings.Builder
-	sb.WriteString("<h1>Schemas</h1>\n<p>The JSON Schema files for Radio 2.0 v0.2.1 (draft). Their <code>$id</code> URLs resolve to the copies on this site.</p>\n")
+	sb.WriteString("<h1>Schemas</h1>\n<p>The JSON Schema files for Radio 2.0 v0.2.2 (draft). Their <code>$id</code> URLs resolve to the copies on this site.</p>\n")
 	if len(list) == 0 {
 		sb.WriteString("<p>No schema files have been published yet.</p>\n")
 	} else {
@@ -291,7 +294,7 @@ func (b *builder) schemaPages() error {
 		}
 		sb.WriteString("</ul>\n")
 	}
-	return b.write("schemas/", Page{Title: "Schemas", Description: "JSON Schema files for Radio 2.0 v0.2.1 draft.", Nav: "schemas", Body: template.HTML(sb.String())})
+	return b.write("schemas/", Page{Title: "Schemas", Description: "JSON Schema files for Radio 2.0 v0.2.2 draft.", Nav: "schemas", Body: template.HTML(sb.String())})
 }
 
 func (b *builder) examplePages() error {
@@ -316,7 +319,7 @@ func (b *builder) examplePages() error {
 	})
 	sort.Slice(list, func(i, j int) bool { return list[i].Path < list[j].Path })
 	var sb strings.Builder
-	sb.WriteString("<h1>Examples</h1>\n<p>Example documents from the v0.2.1 draft. Each one is checked against the schemas when this site is built.</p>\n")
+	sb.WriteString("<h1>Examples</h1>\n<p>Example documents from the v0.2.2 draft. Each one is checked against the schemas when this site is built.</p>\n")
 	if len(list) == 0 {
 		sb.WriteString("<p>No examples have been published yet.</p>\n")
 	}
@@ -327,4 +330,52 @@ func (b *builder) examplePages() error {
 		fmt.Fprintf(&sb, "<p><a href=\"%s\">Raw file</a></p>\n<pre class=\"code\"><code>%s</code></pre>\n</section>\n", template.HTMLEscapeString(e.File), e.HTML)
 	}
 	return b.write("examples/", Page{Title: "Examples", Description: "Example Radio 2.0 documents.", Nav: "examples", Body: template.HTML(sb.String()), TOC: toc})
+}
+
+// createPage writes /create/, the manifest creator. Its form is plain HTML in
+// assets/create.html; assets/create.js brings it to life.
+func (b *builder) createPage() error {
+	body, err := assets.ReadFile("assets/create.html")
+	if err != nil {
+		return err
+	}
+	return b.write("create/", Page{
+		Title:       "Create a manifest",
+		Description: "Fill in a form, get a valid Radio 2.0 manifest, and see how to publish it on your own site. Everything stays in your browser.",
+		Nav:         "create", Body: template.HTML(body), Create: true,
+	})
+}
+
+// wasmAssets compiles the reference validator to WebAssembly and copies the Go
+// runtime shim next to it. A failure fails the build, so the page never ships
+// without the real validator.
+func (b *builder) wasmAssets() error {
+	dst := filepath.Join(b.opt.OutDir, "assets")
+	goroot, err := exec.Command("go", "env", "GOROOT").Output()
+	if err != nil {
+		return fmt.Errorf("go env GOROOT: %w", err)
+	}
+	root := strings.TrimSpace(string(goroot))
+	var shim []byte
+	for _, rel := range []string{"lib/wasm/wasm_exec.js", "misc/wasm/wasm_exec.js"} {
+		if shim, err = os.ReadFile(filepath.Join(root, rel)); err == nil {
+			break
+		}
+	}
+	if err != nil {
+		return fmt.Errorf("wasm_exec.js not found under %s: %w", root, err)
+	}
+	if err := os.WriteFile(filepath.Join(dst, "wasm_exec.js"), shim, 0o644); err != nil {
+		return err
+	}
+	out, err := filepath.Abs(filepath.Join(dst, "validate.wasm"))
+	if err != nil {
+		return err
+	}
+	cmd := exec.Command("go", "build", "-trimpath", "-ldflags=-s -w", "-o", out, "github.com/Tend-Stack/radio2-web/cmd/validate-wasm")
+	cmd.Env = append(os.Environ(), "GOOS=js", "GOARCH=wasm")
+	if msg, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("compiling the validator to WebAssembly: %w\n%s", err, msg)
+	}
+	return nil
 }

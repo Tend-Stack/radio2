@@ -8,4 +8,9 @@ require (
 	golang.org/x/net v0.63.0
 )
 
-require golang.org/x/text v0.44.0 // indirect
+require (
+	github.com/Tend-Stack/radio2 v0.0.0
+	golang.org/x/text v0.44.0 // indirect
+)
+
+replace github.com/Tend-Stack/radio2 => ../spec
