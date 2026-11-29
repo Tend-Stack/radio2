@@ -674,7 +674,7 @@
     try { localStorage.setItem(KEY, JSON.stringify({ manifest: text, urlTouched: state.urlTouched })); } catch (e) { /* storage unavailable */ }
   }
   function loadWasm() {
-    var url = app.parentNode.dataset.wasm, go = new Go();
+    var url = $("main").dataset.wasm, go = new Go();
     function ready(r) {
       go.run(r.instance);
       if (typeof window.radio2Validate !== "function") throw new Error("validator did not start");
@@ -810,6 +810,73 @@
     $("f-name").focus();
   });
 
+  // ---------- tabs: full file, or Station ID only ----------
+  var TABS = ["tab-full", "tab-id"];
+  var idState = { value: "" };
+  function selectTab(id, focus, quiet) {
+    TABS.forEach(function (t) {
+      var on = t === id, tab = $(t);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+      tab.tabIndex = on ? 0 : -1;
+      $(tab.getAttribute("aria-controls")).hidden = !on;
+    });
+    if (focus) $(id).focus();
+    if (id === "tab-id" && !idState.value) newId();
+    if (!quiet) try { history.replaceState(null, "", id === "tab-id" ? "#id" : location.pathname + location.search); } catch (e) { /* ignore */ }
+  }
+  function tabFromHash() { selectTab(location.hash === "#id" ? "tab-id" : "tab-full", false, true); }
+  $("tabs").addEventListener("click", function (e) { var t = e.target.closest("[role=tab]"); if (t) selectTab(t.id, false); });
+  $("tabs").addEventListener("keydown", function (e) {
+    var i = TABS.indexOf(document.activeElement.id), n = -1;
+    if (i < 0) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") n = (i + 1) % TABS.length;
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") n = (i + TABS.length - 1) % TABS.length;
+    else if (e.key === "Home") n = 0;
+    else if (e.key === "End") n = TABS.length - 1;
+    if (n < 0) return;
+    e.preventDefault(); selectTab(TABS[n], true);
+  });
+  window.addEventListener("hashchange", tabFromHash);
+
+  // ---------- Station ID maker. Nothing here is saved or sent. ----------
+  var EXAMPLE_IDS = ["9b2f6c1e-4d3a-5b8e-9f10-2a6c7d8e9f01", "3f0c9a52-7e1b-5d24-8c6a-0b9e4f2d7a13", "6d1e2f30-8a4b-5c6d-9e7f-1a2b3c4d5e6f", "0e9d8c7b-6a5f-4e3d-8c2b-1a0f9e8d7c6b"];
+  var UUID_RE = /^([0-9a-f]{8})-([0-9a-f]{4})-([0-9a-f])([0-9a-f]{3})-([0-9a-f])([0-9a-f]{3})-([0-9a-f]{12})$/i;
+  // Returns { level: "ok"|"warn"|"bad", text } for a pasted ID.
+  function inspectId(raw) {
+    var s = raw.trim(), m = UUID_RE.exec(s);
+    if (!s) return { level: "", text: "Paste an ID to check it." };
+    if (!m) return { level: "bad", text: "This is not a UUID. A UUID has 32 hexadecimal digits in the pattern 8-4-4-4-12, for example 3f0c9a52-7e1b-5d24-8c6a-0b9e4f2d7a13." };
+    var low = s.toLowerCase(), v = parseInt(m[3], 16), variant = parseInt(m[5], 16);
+    if (/^[0-]+$/.test(low)) return { level: "bad", text: "This is the nil UUID (all zeros). Never use it for a station." };
+    if (EXAMPLE_IDS.indexOf(low) >= 0) return { level: "warn", text: "This is one of the documentation-only IDs from the specification. Make your own: never reuse an example." };
+    if (variant < 8 || variant > 11) return { level: "warn", text: "The shape is right, but the variant digit is not the one RFC 9562 uses, so this may not be a standard UUID." };
+    var out = "Valid UUID, version " + v + (v === 4 ? " (random), the usual choice." : v === 5 ? " (name-based). The specification allows it." : ". The specification names versions 4 and 5; a version 4 ID is the simplest choice.");
+    if (s !== low) out += " The manifest needs lowercase, so write it as " + low + ".";
+    return { level: v === 4 || v === 5 ? (s === low ? "ok" : "warn") : "warn", text: out };
+  }
+  function newId() {
+    idState.value = uuid();
+    $("id-value").textContent = idState.value;
+    $("id-line").textContent = "\"guid\": \"" + idState.value + "\"";
+    $("id-starter").textContent = JSON.stringify({
+      specVersion: "0.2", guid: idState.value, manifestUrl: "https://example.com/.well-known/radio-manifest.json",
+      name: "Your station name", homepage: "https://example.com/", language: "en",
+      streams: [{ id: "main", url: "https://stream.example.com/live", mimeType: "audio/mpeg" }]
+    }, null, 2);
+  }
+  $("btn-id-new").addEventListener("click", function () { newId(); $("id-value").focus(); say("New Station ID made."); });
+  $("btn-id-copy").addEventListener("click", function () { copyText(idState.value, $("btn-id-copy"), "Station ID"); });
+  $("btn-id-full").addEventListener("click", function () {
+    if (state.interacted && val("f-guid") && val("f-guid") !== idState.value && !window.confirm("Your draft already has a Station ID. Replace it with this one?")) return;
+    $("f-guid").value = idState.value; $("f-guid").dataset.touched = "1";
+    selectTab("tab-full", false); changed(); $("f-name").focus();
+    say("Station ID added to the full form.");
+  });
+  $("id-check").addEventListener("input", function (e) {
+    var r = inspectId(e.target.value), out = $("id-check-result");
+    out.textContent = r.text; out.className = "id-result" + (r.level ? " " + r.level : "");
+  });
+
   // ---------- start ----------
   var tzs = [];
   try { tzs = Intl.supportedValuesOf("timeZone"); } catch (e) { tzs = ["UTC", "America/New_York", "America/Chicago", "America/Los_Angeles", "America/Santo_Domingo", "Europe/London", "Europe/Madrid", "Europe/Berlin", "Asia/Tokyo", "Australia/Sydney"]; }
@@ -827,9 +894,10 @@
   } catch (e) { restored = false; }
   if (!restored) { clearForm(); $("f-guid").value = uuid(); }
   $("draft-note").textContent = restored ? "Your earlier draft was restored from this browser." : "Your draft is saved in this browser as you type.";
-  app.hidden = false;
+  app.hidden = false; $("id-app").hidden = false; $("tabs").hidden = false;
   if (!rows("stream").length) $("streams-empty").hidden = false;
   $("social-empty").hidden = rows("social").length > 0; $("trans-empty").hidden = rows("trans").length > 0; $("onair-fields").hidden = !airMode(); syncCarries();
   refresh();
+  tabFromHash();
   loadWasm();
 })();

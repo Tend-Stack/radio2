@@ -249,3 +249,23 @@ details.card[open] > summary::before { transform: rotate(45deg); }
 .carries .check { margin-block: 0.4rem 0; }
 .label-line { margin-block: 0.4rem 0; }
 .label-preview { color: var(--fg); font-size: 1rem; }
+
+/* ---------- tabs and Station ID maker ---------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; border-block-end: 1px solid var(--line); margin-block: 0 1.25rem; }
+.tab { font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0; border-block-end: 3px solid transparent; margin-block-end: -1px; padding: 0.7rem 1rem; min-block-size: 2.75rem; cursor: pointer; border-radius: 8px 8px 0 0; }
+.tab:hover { color: var(--fg); }
+.tab[aria-selected=true] { color: var(--fg); border-block-end-color: var(--brand); }
+.tab:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.panel-title { font-size: 1.35rem; margin-block: 0.25rem 0.75rem; }
+.idmaker { max-inline-size: 46rem; }
+.id-card { margin-block: 0 1.25rem; }
+.id-label { margin: 0; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+.id-value { margin-block: 0.4rem 0.2rem; font: 600 clamp(1rem, 4.6vw, 1.75rem)/1.35 var(--mono); overflow-wrap: anywhere; user-select: all; padding: 0.5rem 0.75rem; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; }
+.id-value:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.id-notes { padding-inline-start: 1.2rem; margin-block: 0.75rem; }
+.id-notes li { margin-block: 0.45rem; }
+.id-result { padding: 0.5rem 0.9rem; border-radius: 8px; background: var(--soft); border: 1px solid var(--line); margin-block: 0.25rem; }
+.id-result.ok { border-color: #8fcba3; background: #e3f4e8; color: #145c2a; }
+.id-result.warn { border-color: #e0b44c; background: var(--warn-bg); color: var(--warn-fg); }
+.id-result.bad { border-color: #e9a9a3; background: #fdecea; color: #8c1d18; }
+@media (prefers-color-scheme: dark) { .id-result.ok { background: #16301f; border-color: #2c6a42; color: #8fe0aa; } .id-result.bad { background: #3a1b19; border-color: #7a3a35; color: #ffb4ab; } }

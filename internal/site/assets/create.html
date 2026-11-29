@@ -1,5 +1,11 @@
 <h1>Create a manifest</h1>
 <p class="lead">Fill in the form and get a valid <code>radio-manifest.json</code> for your station, then see exactly how to publish it on your own site. Everything happens in your browser: nothing is sent anywhere, and there is no account and no tracking.</p>
+<div id="tabs" class="tabs" role="tablist" aria-label="What do you need?" hidden>
+<button type="button" role="tab" id="tab-full" class="tab" aria-selected="true" aria-controls="panel-full">Full station file</button>
+<button type="button" role="tab" id="tab-id" class="tab" aria-selected="false" aria-controls="panel-id" tabindex="-1">Station ID only</button>
+</div>
+<section id="panel-full" class="panel" role="tabpanel" aria-labelledby="tab-full">
+<h2 class="panel-title">Full station file</h2>
 <noscript>
 <div class="callout">
 <p><strong>This page needs JavaScript.</strong> The form builds your manifest and checks it with the reference validator, which runs in your browser. Without JavaScript you can still write the file by hand: read the <a href="../specification/">specification</a> and start from the <a href="../examples/files/manifest-full.json">full example manifest</a>.</p>
@@ -258,6 +264,43 @@
 <p class="tendcast">Using TendCast? It publishes this automatically.</p>
 </section>
 </div>
+
+</section>
+
+<section id="panel-id" class="panel" role="tabpanel" aria-labelledby="tab-id">
+<h2 class="panel-title">Station ID only</h2>
+<p class="lead">If you write your manifest by hand, the one thing you need from this page is a Station ID: the <code>guid</code>. Make one here, then paste it into your file.</p>
+<noscript>
+<div class="callout">
+<p><strong>This part needs JavaScript</strong> to make the ID in your browser. Any standard UUID generator gives you a valid one: <code>uuidgen</code> on a Mac or Linux, or <code>[guid]::NewGuid()</code> in PowerShell. See <a href="../specification/#41-guid">the specification</a>.</p>
+</div>
+</noscript>
+<div id="id-app" class="idmaker" hidden>
+<div class="card id-card">
+<p class="id-label" id="id-label">Your new Station ID</p>
+<p class="id-value" id="id-value" aria-labelledby="id-label" tabindex="-1"></p>
+<p class="actions"><button type="button" id="btn-id-copy" class="btn primary">Copy</button> <button type="button" id="btn-id-new" class="btn">Make another</button></p>
+<ul class="id-notes">
+<li><strong>Create it once and keep it forever.</strong> Renaming the station, moving to a new host or switching software all keep the same ID.</li>
+<li><strong>Never copy one</strong> from an example or from another station. Every station makes its own.</li>
+<li><strong>It is not a secret.</strong> Anyone can read it in your published manifest. Your website vouches for it, so nobody else can claim your station with it.</li>
+</ul>
+<p class="help">Any standard UUID generator works too. radio2.org does not issue or record IDs, and nothing here is sent anywhere.</p>
+</div>
+
+<h3 class="sub">Paste it into your manifest</h3>
+<p class="help">As a single line:</p>
+<div class="snippet"><pre><code id="id-line"></code></pre></div>
+<p class="help">Or start from a small manifest with this ID and placeholders to replace:</p>
+<div class="snippet"><pre><code id="id-starter"></code></pre></div>
+<p class="actions"><button type="button" id="btn-id-full" class="btn">Fill in the rest with the full form</button></p>
+
+<h3 class="sub">Check an ID you already have</h3>
+<div class="field"><label for="id-check">Station ID to check</label>
+<input id="id-check" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="3f0c9a52-7e1b-5d24-8c6a-0b9e4f2d7a13" aria-describedby="id-check-result"></div>
+<p id="id-check-result" class="id-result" role="status" aria-live="polite">Paste an ID to check it.</p>
+</div>
+</section>
 
 <template id="tpl-stream">
 <li class="row" data-row="stream"><fieldset><legend>Stream <span class="n"></span></legend>
