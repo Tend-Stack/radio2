@@ -17,6 +17,30 @@ It sits next to what radio already uses. ICY metadata and Icecast or SHOUTcast s
 | [`CHANGES-FROM-DRAFT.md`](CHANGES-FROM-DRAFT.md) | What changed from the earlier 1.1.0 draft, and why. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`LICENSE`](LICENSE) | How to propose changes; MIT licence. |
 
+## Reference implementation
+
+A Go library and command line tool live at the root of this repository (module `github.com/Tend-Stack/radio2`, pure Go, no cgo). There are no SDKs in other languages yet.
+
+| Package | What it does |
+| --- | --- |
+| [`manifest`](manifest/) | Types for the manifest, events and schedule; strict `Parse`, `ParseEvent`, `ParseSchedule` (and `ParseLenient` for consumers that must ignore unknown members); `Validate*` against the embedded JSON Schemas plus rules a schema cannot express (unique stream ids, split sums, https and the development-host exemptions, schedule order, time zones); `Normalize` (one default stream, defaults, security tier). |
+| [`discover`](discover/) | Finds a manifest from a homepage (HTML link, then the well-known address) or a stream URL (HTTP `Link` header, never reading the stream body; `icy-url` as a fallback), applies the section 4 verification rule, and enforces the section 10.2 limits (10 s, 256 KiB, 5 redirects, no downgrade to `http`, development addresses refused unless configured). |
+| [`cmd/radio2`](cmd/radio2/) | `radio2 validate <file\|url>` and `radio2 discover <homepage-or-stream-url>`. Exit codes: 0 pass, 1 fail, 2 usage or network error. |
+| [`schema`](schema/) | The JSON Schemas, embedded with `go:embed`. |
+
+Conformance: all examples must pass and every file in [`testdata/invalid/`](testdata/invalid/) must fail for the reason in its name; discovery is tested against local `httptest` servers. Run `go test -race ./...`.
+
+```go
+rep := manifest.Validate(data, manifest.Options{})
+if !rep.OK() {
+	for _, p := range rep.Errors() {
+		fmt.Println(p) // "/streams/1/id: stream id "main" is used more than once [unique-id]"
+	}
+}
+res, err := discover.New(discover.Config{}).Discover(ctx, "https://radio.example.org/")
+// res.ManifestURL, res.Verified
+```
+
 ## In one minute
 
 - **One format:** JSON, with a published schema.
