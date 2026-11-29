@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://radio2.org/schema/v0.2/event.schema.json",
+  "title": "Event",
+  "type": "object",
+  "required": ["type", "id"],
+  "properties": {"type": {"enum": ["now_playing"]}, "id": {"type": "string"}}
+}
