@@ -1,0 +1,225 @@
+# Radio 2.0 Station Manifest
+
+**Version:** 0.2.0-draft (manifests declare `"specVersion": "0.2"`)
+**Status:** working draft, open for comment; not stable
+**Licence:** MIT
+**Working name:** "Radio 2.0". The public name is not chosen yet.
+
+The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, MAY and OPTIONAL are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when, and only when, they appear in all capitals.
+
+## 1. Overview
+
+A live station publishes one JSON document, the **manifest**: who the station is, how to hear it, where its live events and schedule are, how to reach it and how to support it. Players and directories find the manifest from a stream URL or a homepage (section 3), check that the station really publishes it (section 4), and follow the station by its `guid` when its streams or hosts change.
+
+Terms: a **publisher** serves manifests and events; a **consumer** reads them (a player, an app or a directory); a **directory** is a consumer that lists many stations.
+
+ICY metadata and the Icecast and SHOUTcast protocols stay as they are. The manifest adds to them; nothing here asks a publisher to change what existing players receive.
+
+## 2. The manifest
+
+### 2.1 Format
+
+- A manifest MUST be a single JSON object ([RFC 8259](https://www.rfc-editor.org/rfc/rfc8259)) in UTF-8, valid against [`schema/manifest.schema.json`](schema/manifest.schema.json) (JSON Schema 2020-12), and no larger than 256 KiB.
+- Publishers SHOULD serve it as `application/radio-manifest+json`; consumers MUST also accept `application/json`. (The media type is not registered yet; see section 11.)
+- Times are [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) strings. URLs in a manifest are absolute.
+- The schema allows no members beyond those defined here, except inside `extensions`. A consumer MUST ignore members it does not know, so a manifest of a later minor version still works for it.
+- Text fields are plain text. Consumers MUST NOT interpret them as HTML.
+
+### 2.2 Root members
+
+| Member | Type | Req. | Meaning |
+| --- | --- | --- | --- |
+| `specVersion` | string | REQUIRED | `"0.2"`. |
+| `guid` | UUID string | REQUIRED | The station's permanent identity (section 4.1). Lower-case canonical form. |
+| `manifestUrl` | URL | REQUIRED | The canonical address of this manifest (section 4.2). |
+| `locked` | boolean | OPTIONAL | Default `false`. `true` asks directories never to move the station to a new owner automatically (section 4.4). |
+| `name` | string | REQUIRED | 1 to 120 characters. |
+| `tagline` | string | OPTIONAL | Up to 160 characters. |
+| `description` | string | RECOMMENDED | Up to 4000 characters. |
+| `homepage` | URL | REQUIRED | The station's own web page; the anchor of ownership (section 4.3). |
+| `language` | string | REQUIRED | [BCP 47](https://www.rfc-editor.org/info/bcp47) tag of the main broadcast language; `und` when unknown. |
+| `country` | string | OPTIONAL | ISO 3166-1 alpha-2, upper case. |
+| `location` | object | OPTIONAL | `city`, `region` (each up to 80 characters). |
+| `genres` | string[] | OPTIONAL | Up to 10 distinct tags of up to 40 characters; lower case RECOMMENDED. |
+| `branding` | object | RECOMMENDED | Section 2.3. |
+| `streams` | Stream[] | REQUIRED | 1 to 32 audio streams (section 2.4). |
+| `events` | object | OPTIONAL | Live event addresses (section 5). |
+| `schedule` | object | OPTIONAL | Section 6. |
+| `contact` | object | OPTIONAL | Section 7. |
+| `value` | object | OPTIONAL | Listener support (section 8). |
+| `videoStreams` | VideoStream[] | OPTIONAL | Visual radio (section 9). |
+| `extensions` | object | OPTIONAL | Publisher-specific members, keyed by a reverse domain name or a URL the publisher controls. |
+
+### 2.3 Branding
+
+`logo` (square, at least 512 by 512, PNG, JPEG, WebP or SVG; RECOMMENDED), `icon` (square, 32 to 64 pixels), `banner` (16:9, at least 1280 by 720), `themeColor` (`#RRGGBB`). All OPTIONAL; images are absolute URLs.
+
+### 2.4 Streams
+
+| Member | Type | Req. | Meaning |
+| --- | --- | --- | --- |
+| `id` | string | REQUIRED | Unique within the manifest; `[A-Za-z0-9._-]`, 1 to 64 characters; stable across manifest versions. |
+| `url` | URL | REQUIRED | Where a player opens the stream. |
+| `mimeType` | string | REQUIRED | For example `audio/mpeg`, `audio/aac`, `audio/ogg; codecs=opus`, `audio/flac`, `application/vnd.apple.mpegurl`. |
+| `protocol` | string | RECOMMENDED | `icecast` (ICY-capable HTTP), `http` (plain progressive HTTP), `hls` or `ll-hls`. |
+| `bitrate` | integer | RECOMMENDED | Nominal kbit/s. |
+| `sampleRate` | integer | OPTIONAL | Hz. |
+| `channels` | integer | OPTIONAL | 1 to 8. |
+| `typicalDelayMs` | integer | RECOMMENDED | Typical time, in milliseconds, from an item's `startedAt` (section 5.3) to the moment a listener who has just connected with default buffering hears it. |
+| `default` | boolean | OPTIONAL | The stream a player opens first. |
+
+Exactly one stream SHOULD set `default: true`. A consumer that finds none MUST treat the first stream as the default; one that finds several MUST keep the first and ignore the others' flag. A consumer SHOULD try the next stream that it can play when the default fails.
+
+## 3. Discovery
+
+A publisher MUST offer at least one of the following and SHOULD offer all that its hosting allows.
+
+1. **Well-known address.** `GET https://<homepage host>/.well-known/radio-manifest.json` answers the manifest (or redirects to it with 301, 302, 307 or 308).
+2. **HTML link.** The homepage carries, in its `<head>`:
+   `<link rel="alternate" type="application/radio-manifest+json" href="<manifestUrl>">`
+3. **HTTP Link header** on every stream response (also on `HEAD`, and on HLS playlists):
+   `Link: <manifestUrl>; rel="radio-manifest"; type="application/radio-manifest+json"`
+   This reaches players that only know a stream URL, including streams already listed in old directories. A relative reference resolves against the stream URL ([RFC 8288](https://www.rfc-editor.org/rfc/rfc8288)).
+
+A consumer that has a stream URL SHOULD look for the `Link` header first; when there is none and the stream sends an `icy-url` header with an `http` or `https` URL, it MAY take that URL as a homepage. A consumer that has a homepage SHOULD read the HTML link and then try the well-known address. When the two disagree, the HTML link of the homepage wins.
+
+Discovery does not confer trust: whatever way a manifest is found, the consumer applies section 4.
+
+## 4. Identity, ownership and moves
+
+### 4.1 `guid`
+The `guid` is a UUID ([RFC 9562](https://www.rfc-editor.org/rfc/rfc9562)) created once, when the station first publishes, and never changed: not when the station renames itself, changes hosts, streams or software. A random (version 4) or name-based (version 5) UUID MAY be used. A station that moves to new software MUST carry its `guid` over.
+
+### 4.2 `manifestUrl`
+A publisher MAY serve the same manifest at several addresses, but `manifestUrl` names one. A consumer that fetched the manifest from another address MUST fetch `manifestUrl` and use that copy; if the two differ in `guid`, it MUST discard both.
+
+### 4.3 Verification
+A manifest is **verified** when both hold:
+- its `manifestUrl` is `/.well-known/radio-manifest.json` on the origin of its `homepage`, or the `homepage` document's HTML link (section 3, item 2) names exactly its `manifestUrl`; and
+- in production (section 10), `homepage` and `manifestUrl` use `https`.
+
+The origin is the unit of trust: whoever controls the homepage's origin controls the station's manifest. Directories SHOULD show unverified manifests as unverified, or not list them. A publisher hosting many stations on one origin MUST NOT serve the well-known address for more than one of them.
+
+### 4.4 Moves and claims
+A directory keeps, per `guid`, the verified `manifestUrl` and `homepage` origin it last accepted. When it meets a verified manifest with a known `guid` at a different `manifestUrl`:
+- **Same homepage origin:** it MUST accept the new address.
+- **New homepage origin,** accepted when either (a) the old `manifestUrl` answers 301 or 308 to the new one, or (b) the manifest now served at the old `manifestUrl` names the new one as its `manifestUrl`.
+- **Otherwise,** when `locked` is `false` in the last accepted manifest, a directory MAY accept the new address after the old one has answered 404 or 410 for at least 30 days. When `locked` is `true`, it MUST NOT accept the new address without review by a person.
+- An unverified manifest MUST NOT change any stored record.
+
+A manifest that is temporarily unavailable SHOULD be answered with 503 and `Retry-After`. Consumers MUST NOT treat 503 or a network failure as removal; 404 and 410 mean the station no longer publishes at that address.
+
+## 5. Live events
+
+### 5.1 Transport
+`events.sse` is a [Server-Sent Events](https://html.spec.whatwg.org/multipage/server-sent-events.html) stream (`text/event-stream`); `events.poll` answers the latest `now_playing` event as a JSON document. When `events` is present, both MUST work. `events.pollInterval` (seconds, 5 to 300, default 15) is how often a polling consumer SHOULD ask; it MUST NOT ask more often than every 5 seconds.
+
+Every event is a JSON object valid against [`schema/event.schema.json`](schema/event.schema.json), no larger than 64 KiB, sent as one SSE message whose `event` field equals the object's `type` and whose `id` field equals its `id`. URLs inside events MAY be relative; they resolve against the address the event came from.
+
+### 5.2 Common members
+- `type`: one of `now_playing`, `show_change`, `live_start`, `live_end`, `schedule_change`, `value_change`, `heartbeat`.
+- `id`: REQUIRED except on `heartbeat`; unique within the stream, 1 to 128 printable ASCII characters. Consumers MUST treat it as opaque.
+- `sentAt`: when the publisher sent the event.
+
+### 5.3 Event types
+| Type | Members | When |
+| --- | --- | --- |
+| `now_playing` | `item`, `live`, `show` (object or `null`); OPTIONAL `onAir` (default `true`), `listeners`, `value` | On every change of the item, the show, live state or on-air state. Carries the whole current state. |
+| `show_change` | `show` (object or `null`) | The show changed without a change of live state. |
+| `live_start` | `show` (object or `null`) | A live programme began. |
+| `live_end` | none | The live programme ended. |
+| `schedule_change` | none | The schedule changed; consumers that show it SHOULD fetch it again. |
+| `value_change` | `value` (object or `null`) | A support override for the current item (section 8.2). |
+| `heartbeat` | none (no `id`) | Keeps the stream alive (section 5.4). |
+
+`item`: `kind` (`song`, `live`, `break`, `station` or `other`; REQUIRED), `title` (REQUIRED), `artists` (names), `album`, `year`, `artwork` (URL), `isrc`, `url`, `startedAt` (REQUIRED), `durationMs` (integer or `null` when unknown).
+`show`: `title` (REQUIRED), `presenters` (names), `startsAt`, `endsAt`, `url`.
+
+`show_change`, `live_start` and `live_end` MUST be sent immediately before the `now_playing` that reflects the change, so a consumer that handles only `now_playing` still has the full state. Publishers MUST NOT announce items that have not started: there is no "next" in this version.
+
+`listeners` is OPTIONAL. A publisher that does not show its listener count elsewhere MUST leave it out.
+
+### 5.4 Timing
+- `item.startedAt` is the air time: when the item started at the station's output, before any stream delay. A player SHOULD show an item at `startedAt` plus the `typicalDelayMs` of the stream it plays, or plus its own measured delay when it has one. Players of `hls` and `ll-hls` streams SHOULD instead match `startedAt` against `EXT-X-PROGRAM-DATE-TIME` ([RFC 8216](https://www.rfc-editor.org/rfc/rfc8216)) when the playlist carries it.
+- A publisher MUST send an SSE message or comment at least every 30 seconds; a `heartbeat` event is RECOMMENDED because browser `EventSource` clients cannot see comments. A consumer SHOULD reconnect after 60 seconds without any message.
+- A publisher SHOULD send an SSE `retry` field.
+
+### 5.5 Resume
+A reconnecting consumer sends the last `id` it received in `Last-Event-ID`. The publisher MUST then either send every event after that id that it still holds, or send the current state as one `now_playing` event. When the id is the newest the publisher has, it MAY send nothing until the next change. A consumer MUST treat any `now_playing` as the complete current state.
+
+### 5.6 Poll fallback
+`events.poll` answers the same JSON object as the latest `now_playing` event, with an `ETag` that changes when the event does, and honours `If-None-Match` with 304.
+
+## 6. Schedule
+
+`schedule.timeZone` (an IANA zone name) is REQUIRED when `schedule` is present, with at least one of:
+- `schedule.json`: a document valid against [`schema/schedule.schema.json`](schema/schedule.schema.json): `timeZone` and `items`, earliest first, each with `title`, `startsAt`, `endsAt` and OPTIONAL `id`, `description`, `presenters`, `live`, `url`, `artwork`. It SHOULD cover at least the next 7 days. Like events, it lists programmes, never individual songs.
+- `schedule.ical`: an iCalendar feed ([RFC 5545](https://www.rfc-editor.org/rfc/rfc5545)).
+
+## 7. Contact
+
+All members are OPTIONAL and opt-in: a publisher MUST NOT fill them from account or billing data, and MUST publish only what the station chose to make public. `email`, `phone` (E.164 RECOMMENDED), `whatsapp`, `requestsUrl` (a page for song requests or shout-outs) and `social` (a list of `{label, url}`).
+
+## 8. Listener support (value for value)
+
+### 8.1 The `value` block
+`value` follows the [Podcasting 2.0](https://github.com/Podcastindex-org/podcast-namespace) `<podcast:value>` and `<podcast:valueRecipient>` tags, in JSON, so apps that already pay podcasts can pay stations:
+- `type`: `lightning`. `method`: `keysend` or `lnaddress`. `suggested`: OPTIONAL amount per payment, as in Podcasting 2.0.
+- `recipients`: 1 to 50 objects with `type` (`node` for a node public key, `lnaddress` for a Lightning Address), `address`, `split` (shares, an integer), and OPTIONAL `name`, `fee`, `customKey`, `customValue`. `role` (`station`, `host`, `artist`, `producer`, `app`, `other`) is a display hint added by this standard; wallets MUST NOT send it.
+- The sum of `split` over recipients MUST be greater than 0. A recipient receives `amount × split ÷ sum of splits`. A recipient with `fee: true` is an intermediary and MUST be shown as one.
+
+### 8.2 Live overrides
+An item-level `value` replaces the manifest's `value`, as an item's value replaces a channel's in Podcasting 2.0. It arrives in `now_playing.value` or in a `value_change` after it, and applies **until the next `now_playing`**. A `now_playing` without `value` restores the manifest's `value`; a `value_change` with `value: null` does so at once. A publisher that wants an override to last a whole show repeats it with each `now_playing`.
+
+### 8.3 Non-custodial
+Payments go from the listener's wallet straight to each recipient. This standard defines no payment flow through a publisher, a directory or a player, and none of them may receive, hold or forward a payment for someone else under it; an intermediary that takes a share MUST appear as its own recipient with `fee: true`. A publisher MUST list only addresses their owners gave for this purpose.
+
+## 9. Visual radio (optional, delivery deferred)
+
+`videoStreams` lists video for stations that have it: `id`, `url`, `mimeType`, `protocol` (`whep`, `ll-hls`, `hls`; REQUIRED), and OPTIONAL `kind` (`studio_camera`, `visualizer`, `screen`), `width`, `height`, `frameRate`, `syncStreamId` (the audio stream it is timed with), `typicalDelayMs`, `default`. `whep` means the WebRTC-HTTP Egress Protocol, still an IETF draft ([draft-ietf-wish-whep](https://datatracker.ietf.org/doc/draft-ietf-wish-whep/)); `ll-hls` means Low-Latency HLS as described in [draft-pantos-hls-rfc8216bis](https://datatracker.ietf.org/doc/draft-pantos-hls-rfc8216bis/). This version sets no delivery or synchronisation rules; a consumer MAY ignore `videoStreams`, and nothing else in this document depends on it.
+
+## 10. Caching and security
+
+### 10.1 Caching
+- The manifest and `schedule.json` MUST be served with an `ETag` and SHOULD carry `Cache-Control: max-age=300`. Consumers MUST send `If-None-Match` when they hold a copy, and SHOULD NOT fetch a manifest more often than every 5 minutes.
+- The event stream MUST NOT be cached. The poll address SHOULD carry `max-age` of at most 5 seconds.
+- Public manifests, events and schedules SHOULD send `Access-Control-Allow-Origin: *`, so web players on other sites can read them.
+
+### 10.2 Security tiers
+- **Production.** `manifestUrl`, `homepage`, `events` and `schedule` URLs MUST use `https`. Stream URLs SHOULD use `https` and MAY use `http` for older players and devices; a consumer that can use TLS SHOULD prefer an `https` stream of the same content.
+- **Development.** `http` is allowed only for `localhost`, `*.localhost`, `*.local`, `*.internal`, `*.test`, loopback addresses, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` and `fc00::/7`. A consumer MUST NOT treat a development manifest as verified for a public listing.
+- **Fetching for others.** A directory or any server that fetches URLs taken from manifests MUST refuse development-tier addresses (and any address that resolves to one) unless it is configured for development, follow at most 5 redirects, stop after 256 KiB (64 KiB per event) and give up after 10 seconds.
+
+## 11. Open issues for this draft
+- The media type `application/radio-manifest+json`, the link relation `radio-manifest` and the well-known name `radio-manifest.json` are provisional. They will be registered with IANA ([RFC 6838](https://www.rfc-editor.org/rfc/rfc6838), [RFC 8288](https://www.rfc-editor.org/rfc/rfc8288), [RFC 8615](https://www.rfc-editor.org/rfc/rfc8615)) once the public name is chosen, and may change with it.
+- Combining an artist's own value block (for example a Podcasting 2.0 music feed) with a station's splits during a song.
+- Delivery and synchronisation rules for visual radio.
+- An embedding of the manifest in RSS for podcast feeds.
+
+## 12. Conformance checklist
+
+**Publisher: manifest**
+- [ ] Manifest validates against `schema/manifest.schema.json`; `specVersion` is `"0.2"`.
+- [ ] `guid` is permanent; `manifestUrl` names the canonical address.
+- [ ] At least one discovery method of section 3; stream responses carry the `Link` header where the server allows it.
+- [ ] The manifest is verified by its homepage (section 4.3).
+- [ ] `ETag`, `Cache-Control: max-age=300`, 304 on `If-None-Match`.
+- [ ] 503 with `Retry-After` for temporary unavailability; 404 or 410 only when the manifest is withdrawn.
+- [ ] Contact fields only as the station chose; no listener counts it hides elsewhere; no upcoming songs.
+
+**Publisher: events** (when `events` is present)
+- [ ] Every event validates against `schema/event.schema.json`; SSE `event` and `id` equal `type` and `id`.
+- [ ] `now_playing` on every state change; edge events immediately before it.
+- [ ] `item.startedAt` is the air time; streams declare `typicalDelayMs`.
+- [ ] A message at least every 30 seconds; `Last-Event-ID` resume as in section 5.5.
+- [ ] The poll address answers the latest `now_playing` with an `ETag`.
+- [ ] A value override lasts only until the next `now_playing`.
+
+**Consumer**
+- [ ] Ignores unknown members; reads `application/json` too.
+- [ ] Uses `manifestUrl`'s copy and applies verification before trusting a manifest.
+- [ ] Follows the move rules of section 4.4; never treats 503 as removal.
+- [ ] Shows titles at air time plus stream delay.
+- [ ] Polls no faster than every 5 seconds and fetches manifests no faster than every 5 minutes.
+- [ ] Renders text as plain text; applies section 10.2 when fetching for others.
+- [ ] Pays recipients directly, by their splits, with fees shown.

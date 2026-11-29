@@ -1,0 +1,89 @@
+{
+  "specVersion": "0.2",
+  "guid": "3f0c9a52-7e1b-5d24-8c6a-0b9e4f2d7a13",
+  "manifestUrl": "https://dune.example.com/.well-known/radio-manifest.json",
+  "locked": true,
+  "name": "Dune FM",
+  "tagline": "Electronic music from the lakeshore",
+  "description": "Independent electronic and chillout station, with live shows every evening.",
+  "homepage": "https://dune.example.com/",
+  "language": "en-US",
+  "country": "US",
+  "location": { "city": "Fairport Harbor", "region": "OH" },
+  "genres": ["electronic", "chill"],
+  "branding": {
+    "logo": "https://dune.example.com/img/logo-512.png",
+    "icon": "https://dune.example.com/img/icon-64.png",
+    "banner": "https://dune.example.com/img/banner-1280.jpg",
+    "themeColor": "#1F6F8B"
+  },
+  "streams": [
+    {
+      "id": "opus96",
+      "url": "https://stream.dune.example.com/live.opus",
+      "mimeType": "audio/ogg; codecs=opus",
+      "protocol": "icecast",
+      "bitrate": 96,
+      "sampleRate": 48000,
+      "channels": 2,
+      "typicalDelayMs": 5000,
+      "default": true
+    },
+    {
+      "id": "mp3-128",
+      "url": "https://stream.dune.example.com/live.mp3",
+      "mimeType": "audio/mpeg",
+      "protocol": "icecast",
+      "bitrate": 128,
+      "typicalDelayMs": 5000
+    },
+    {
+      "id": "hls",
+      "url": "https://stream.dune.example.com/hls/live.m3u8",
+      "mimeType": "application/vnd.apple.mpegurl",
+      "protocol": "hls",
+      "bitrate": 128,
+      "typicalDelayMs": 18000
+    }
+  ],
+  "events": {
+    "sse": "https://dune.example.com/radio/events",
+    "poll": "https://dune.example.com/radio/now",
+    "pollInterval": 15
+  },
+  "schedule": {
+    "timeZone": "America/New_York",
+    "json": "https://dune.example.com/radio/schedule",
+    "ical": "https://dune.example.com/schedule.ics"
+  },
+  "contact": {
+    "email": "studio@dune.example.com",
+    "requestsUrl": "https://dune.example.com/request",
+    "social": [
+      { "label": "Fediverse", "url": "https://social.example.net/@dunefm" }
+    ]
+  },
+  "value": {
+    "type": "lightning",
+    "method": "lnaddress",
+    "suggested": "0.00000005000",
+    "recipients": [
+      { "name": "Dune FM", "type": "lnaddress", "address": "station@wallet.example.com", "split": 90, "role": "station" },
+      { "name": "Player app", "type": "lnaddress", "address": "app@wallet.example.net", "split": 10, "fee": true, "role": "app" }
+    ]
+  },
+  "videoStreams": [
+    {
+      "id": "studio",
+      "url": "https://stream.dune.example.com/video/studio.m3u8",
+      "mimeType": "application/vnd.apple.mpegurl",
+      "protocol": "ll-hls",
+      "kind": "studio_camera",
+      "width": 1280,
+      "height": 720,
+      "frameRate": 30,
+      "syncStreamId": "hls",
+      "default": true
+    }
+  ]
+}

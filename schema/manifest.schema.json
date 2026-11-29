@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://radio2.org/schema/v0.2/manifest.schema.json",
+  "title": "Radio 2.0 station manifest, version 0.2",
+  "description": "One live station: who it is, how to hear it, where its live events and schedule are, how to reach it and how to support it.",
+  "type": "object",
+  "required": ["specVersion", "guid", "manifestUrl", "name", "homepage", "language", "streams"],
+  "additionalProperties": false,
+  "properties": {
+    "specVersion": { "type": "string", "enum": ["0.2"] },
+    "guid": { "$ref": "#/$defs/uuid" },
+    "manifestUrl": { "type": "string", "format": "uri", "maxLength": 2000 },
+    "locked": { "type": "boolean", "default": false },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "tagline": { "type": "string", "maxLength": 160 },
+    "description": { "type": "string", "maxLength": 4000 },
+    "homepage": { "type": "string", "format": "uri", "maxLength": 2000 },
+    "language": { "$ref": "#/$defs/language" },
+    "country": { "type": "string", "pattern": "^[A-Z]{2}$" },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "city": { "type": "string", "maxLength": 80 },
+        "region": { "type": "string", "maxLength": 80 }
+      }
+    },
+    "genres": {
+      "type": "array",
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+    },
+    "branding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "logo": { "type": "string", "format": "uri", "maxLength": 2000 },
+        "icon": { "type": "string", "format": "uri", "maxLength": 2000 },
+        "banner": { "type": "string", "format": "uri", "maxLength": 2000 },
+        "themeColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+      }
+    },
+    "streams": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": { "$ref": "#/$defs/stream" }
+    },
+    "events": {
+      "type": "object",
+      "required": ["sse", "poll"],
+      "additionalProperties": false,
+      "properties": {
+        "sse": { "type": "string", "format": "uri", "maxLength": 2000 },
+        "poll": { "type": "string", "format": "uri", "maxLength": 2000 },
+        "pollInterval": { "type": "integer", "minimum": 5, "maximum": 300, "default": 15 }
+      }
+    },
+    "schedule": {
+      "type": "object",
+      "required": ["timeZone"],
+      "additionalProperties": false,
+      "properties": {
+        "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "json": { "type": "string", "format": "uri", "maxLength": 2000 },
+        "ical": { "type": "string", "format": "uri", "maxLength": 2000 }
+      }
+    },
+    "contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "email": { "type": "string", "maxLength": 254, "pattern": "^[^@\\s]+@[^@\\s]+$" },
+        "phone": { "type": "string", "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "requestsUrl": { "type": "string", "format": "uri", "maxLength": 2000 },
+        "social": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["url"],
+            "additionalProperties": false,
+            "properties": {
+              "label": { "type": "string", "maxLength": 60 },
+              "url": { "type": "string", "format": "uri", "maxLength": 2000 }
+            }
+          }
+        }
+      }
+    },
+    "value": { "$ref": "#/$defs/value" },
+    "videoStreams": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/videoStream" }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Publisher-specific members. Each key SHOULD be a reverse domain name or a URL the publisher controls.",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "language": {
+      "type": "string",
+      "maxLength": 35,
+      "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+    },
+    "stream": {
+      "type": "object",
+      "required": ["id", "url", "mimeType"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$" },
+        "url": { "type": "string", "format": "uri", "maxLength": 2000 },
+        "mimeType": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "protocol": { "type": "string", "enum": ["icecast", "http", "hls", "ll-hls"] },
+        "bitrate": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "sampleRate": { "type": "integer", "minimum": 8000, "maximum": 384000 },
+        "channels": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "typicalDelayMs": { "type": "integer", "minimum": 0, "maximum": 600000 },
+        "default": { "type": "boolean", "default": false }
+      }
+    },
+    "videoStream": {
+      "type": "object",
+      "required": ["id", "url", "mimeType", "protocol"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$" },
+        "url": { "type": "string", "format": "uri", "maxLength": 2000 },
+        "mimeType": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "protocol": { "type": "string", "enum": ["whep", "ll-hls", "hls"] },
+        "kind": { "type": "string", "enum": ["studio_camera", "visualizer", "screen"] },
+        "width": { "type": "integer", "minimum": 1, "maximum": 8192 },
+        "height": { "type": "integer", "minimum": 1, "maximum": 8192 },
+        "frameRate": { "type": "integer", "minimum": 1, "maximum": 240 },
+        "syncStreamId": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$" },
+        "typicalDelayMs": { "type": "integer", "minimum": 0, "maximum": 600000 },
+        "default": { "type": "boolean", "default": false }
+      }
+    },
+    "value": {
+      "type": "object",
+      "required": ["type", "method", "recipients"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "enum": ["lightning"] },
+        "method": { "type": "string", "enum": ["keysend", "lnaddress"] },
+        "suggested": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?$" },
+        "recipients": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": { "$ref": "#/$defs/recipient" }
+        }
+      }
+    },
+    "recipient": {
+      "type": "object",
+      "required": ["type", "address", "split"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["node", "lnaddress"] },
+        "address": { "type": "string", "minLength": 3, "maxLength": 320 },
+        "split": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+        "fee": { "type": "boolean", "default": false },
+        "customKey": { "type": "string", "maxLength": 64 },
+        "customValue": { "type": "string", "maxLength": 256 },
+        "role": { "type": "string", "enum": ["station", "host", "artist", "producer", "app", "other"] }
+      }
+    }
+  }
+}

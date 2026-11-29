@@ -1,0 +1,21 @@
+{
+  "timeZone": "America/New_York",
+  "items": [
+    {
+      "id": "evening-2026-12-01",
+      "title": "The Chillout Lounge",
+      "description": "Two hours of downtempo, live from the studio.",
+      "presenters": ["Alex Vance"],
+      "live": true,
+      "startsAt": "2026-12-01T19:00:00-05:00",
+      "endsAt": "2026-12-01T21:00:00-05:00",
+      "url": "https://dune.example.com/shows/chillout-lounge"
+    },
+    {
+      "title": "Night Rotation",
+      "live": false,
+      "startsAt": "2026-12-01T21:00:00-05:00",
+      "endsAt": "2026-12-02T06:00:00-05:00"
+    }
+  ]
+}

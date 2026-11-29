@@ -1,0 +1,50 @@
+# Radio 2.0 station manifest (working draft 0.2)
+
+"Radio 2.0" is a working name; the public name of this standard is still open and may change before the first stable release.
+
+Radio 2.0 is a small open standard for live internet radio. A station publishes one JSON file, the **manifest**, that says who it is, how to hear it, where its live "now playing" events and schedule are, how to reach the studio and how listeners can support it. Players and directories find the manifest from a stream URL or a homepage, check that the station publishes it, and keep following the station by a permanent `guid` when its stream hosts, ports or formats change.
+
+It sits next to what radio already uses. ICY metadata and Icecast or SHOUTcast streams keep working unchanged; the manifest adds identity, richer metadata, timing and discovery.
+
+## What is here
+
+| Path | What it is |
+| --- | --- |
+| [`SPECIFICATION.md`](SPECIFICATION.md) | The specification, version 0.2.0-draft. |
+| [`schema/`](schema/) | JSON Schemas (2020-12) for the manifest, live events and the schedule document. |
+| [`examples/`](examples/) | A minimal and a full manifest, a schedule and one file per event type. All validate against the schemas. |
+| [`appendix/directory-storage.md`](appendix/directory-storage.md) | One way a directory may store the manifests it reads (not part of the standard). |
+| [`CHANGES-FROM-DRAFT.md`](CHANGES-FROM-DRAFT.md) | What changed from the earlier 1.1.0 draft, and why. |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md), [`LICENSE`](LICENSE) | How to propose changes; MIT licence. |
+
+## In one minute
+
+- **One format:** JSON, with a published schema.
+- **Discovery:** `/.well-known/radio-manifest.json`, an HTML `<link rel="alternate" type="application/radio-manifest+json">`, and a `Link: <...>; rel="radio-manifest"` header on stream responses, so a player that only has a stream URL can find the station.
+- **Ownership:** a manifest counts only when the station's homepage origin serves or links it; `locked` stops directories from moving a station automatically.
+- **Live events:** Server-Sent Events with typed events (`now_playing`, `show_change`, `live_start`, `live_end`, `schedule_change`, `value_change`), ids for resume, a heartbeat, a poll fallback with the same JSON, and air times so players show a title when the listener hears it.
+- **Support:** a `value` block in the shape of Podcasting 2.0 `<podcast:value>`, paid wallet to wallet. Nobody in between holds money.
+- **Visual radio:** optional fields only in this version.
+
+## How it relates to Podcasting 2.0 `liveItem`
+
+| | `podcast:liveItem` | Radio 2.0 manifest |
+| --- | --- | --- |
+| Unit | A live episode inside a podcast RSS feed, with `pending`, `live` or `ended` status | A station that is on continuously |
+| Format | RSS/XML | JSON |
+| What is playing | Not covered | Typed live events with air times |
+| Finding it | Through the feed | From a stream URL or homepage |
+| Support | `podcast:value` | The same model in JSON, plus live overrides until the next item |
+
+The two work together: a station that also publishes a podcast feed can announce special broadcasts there with `liveItem`, and its manifest describes the station itself.
+
+## Status
+
+This is a working draft. Nothing is stable, and nothing here has been registered with IANA yet (see section 11 of the specification).
+
+- **Home:** radio2.org is the planned home of the standard and its schemas (the schema `$id`s already use `https://radio2.org/schema/v0.2/`). The site is not live yet; until it is, the schemas are the files in this folder.
+- **Reference implementations are planned, not published.** There is no SDK, package or library for this standard yet. A Go library and validator are planned, as is publisher support in TendCast (radio automation software by TEND STACK LLC) and reader support in a station directory.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

@@ -1,0 +1,9 @@
+{
+  "type": "now_playing",
+  "id": "k3x9-1-1",
+  "sentAt": "2026-12-01T06:00:00Z",
+  "item": { "kind": "station", "title": "Dune FM", "startedAt": "2026-12-01T06:00:00Z", "durationMs": null },
+  "live": false,
+  "onAir": false,
+  "show": null
+}

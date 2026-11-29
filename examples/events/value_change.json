@@ -1,0 +1,13 @@
+{
+  "type": "value_change",
+  "id": "k3x9-1043-1",
+  "sentAt": "2026-12-01T19:12:30Z",
+  "value": {
+    "type": "lightning",
+    "method": "keysend",
+    "recipients": [
+      { "name": "Guest artist", "type": "node", "address": "02d5c1bf8b940dc9cadca86d1b0a3c37fbe39cee4c7e839e33bef9174531d27f52", "split": 60, "role": "artist" },
+      { "name": "Dune FM", "type": "lnaddress", "address": "station@wallet.example.com", "split": 40, "role": "station" }
+    ]
+  }
+}
