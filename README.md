@@ -15,6 +15,7 @@ It sits next to what radio already uses. ICY metadata and Icecast or SHOUTcast s
 | [`examples/`](examples/) | Manifests (minimal; FM + HD + web; DAB+ only; internet only), a schedule and one file per event type. All validate against the schemas; their guids are for documentation only. |
 | [`appendix/directory-storage.md`](appendix/directory-storage.md) | One way a directory may store the manifests it reads (not part of the standard). |
 | [`CHANGES-FROM-DRAFT.md`](CHANGES-FROM-DRAFT.md) | What changed from the earlier 1.1.0 draft, and why. |
+| [`site/`](site/) | Source of the website at https://radio2.org, built from this repository. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`LICENSE`](LICENSE) | How to propose changes; MIT licence. |
 
 ## Reference implementation

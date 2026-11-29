@@ -8,7 +8,7 @@ import (
 	"encoding/json"
 	"syscall/js"
 
-	"github.com/Tend-Stack/radio2-web/internal/wasm"
+	"github.com/Tend-Stack/radio2/site/internal/wasm"
 )
 
 func main() {

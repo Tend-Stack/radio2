@@ -1,6 +1,6 @@
 name: Publish site
 
-# Builds the site from this repository and the specification repository and
+# Builds the site in site/ from this repository and
 # publishes it to GitHub Pages (radio2.org).
 on:
   push:
@@ -26,14 +26,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
-      - run: git clone --depth 1 https://github.com/Tend-Stack/radio2.git ../spec
+          go-version-file: site/go.mod
       - run: go test ./...
-      - run: go run ./cmd/build -spec ../spec -out public
+        working-directory: site
+      - run: go run ./cmd/build -out public
+        working-directory: site
       - run: cp coming-soon/CNAME coming-soon/.nojekyll public/
+        working-directory: site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: public
+          path: site/public
       - id: deployment
         uses: actions/deploy-pages@v4

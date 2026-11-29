@@ -60,7 +60,7 @@ func TestFixtureSite(t *testing.T) {
 func TestRealSpec(t *testing.T) {
 	spec := os.Getenv("RADIO2_SPEC")
 	if spec == "" {
-		spec = "../../../spec"
+		spec = "../../.."
 	}
 	if _, err := os.Stat(filepath.Join(spec, "SPECIFICATION.md")); err != nil {
 		t.Skipf("spec folder %s is missing or incomplete (no SPECIFICATION.md); set RADIO2_SPEC to point at it", spec)

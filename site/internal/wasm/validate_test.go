@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-const specDir = "../../../spec"
+const specDir = "../../.."
 
 func glob(t *testing.T, pattern string) []string {
 	t.Helper()

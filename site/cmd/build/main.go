@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/Tend-Stack/radio2-web/internal/site"
+	"github.com/Tend-Stack/radio2/site/internal/site"
 )
 
 func main() {
-	specDir := flag.String("spec", "../spec", "path to the specification folder")
+	specDir := flag.String("spec", "..", "path to the specification folder")
 	contentDir := flag.String("content", "content", "path to the site's own pages")
 	outDir := flag.String("out", "public", "output directory (emptied first)")
 	flag.Parse()

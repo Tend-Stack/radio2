@@ -385,7 +385,7 @@ func (b *builder) wasmAssets() error {
 	if err != nil {
 		return err
 	}
-	cmd := exec.Command("go", "build", "-trimpath", "-ldflags=-s -w", "-o", out, "github.com/Tend-Stack/radio2-web/cmd/validate-wasm")
+	cmd := exec.Command("go", "build", "-trimpath", "-ldflags=-s -w", "-o", out, "github.com/Tend-Stack/radio2/site/cmd/validate-wasm")
 	cmd.Env = append(os.Environ(), "GOOS=js", "GOARCH=wasm")
 	if msg, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("compiling the validator to WebAssembly: %w\n%s", err, msg)

@@ -10,7 +10,7 @@ Radio 2.0 v0.2.4 is a **request for comments**. The most useful contribution rig
 
 - **Comment on the draft.** Open an issue in the specification repository: [github.com/Tend-Stack/radio2](https://github.com/Tend-Stack/radio2). Say what you tried and what happened.
 - **Propose a change.** Open a pull request against the specification. Small, focused changes with a short reason are easiest to review.
-- **Fix this website.** The site has its own repository, [github.com/Tend-Stack/radio2-web](https://github.com/Tend-Stack/radio2-web).
+- **Fix this website.** Its source is the `site/` folder of the same repository.
 - **Build something.** Publish a manifest for a station, or read one in a player or directory, and report what you learn. There are no reference libraries to depend on yet.
 
 ## Ground rules
