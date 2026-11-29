@@ -2,6 +2,7 @@
 //
 //	radio2 validate [-dev] [-type manifest|event|schedule] <file|url>
 //	radio2 discover [-dev] <homepage-or-stream-url>
+//	radio2 version
 //
 // Exit codes: 0 pass, 1 fail, 2 usage or network error.
 package main
@@ -14,6 +15,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"runtime/debug"
 	"strings"
 
 	"github.com/Tend-Stack/radio2/discover"
@@ -26,6 +28,19 @@ const (
 	exitUsage = 2
 )
 
+// version is set at build time with -ldflags "-X main.version=...".
+var version = "dev"
+
+func versionString() string {
+	v := version
+	if v == "dev" {
+		if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+			v = bi.Main.Version
+		}
+	}
+	return fmt.Sprintf("radio2 %s (spec %s)", v, manifest.SpecVersion)
+}
+
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
@@ -34,6 +49,7 @@ func usage(w io.Writer) {
 	fmt.Fprint(w, `usage:
   radio2 validate [-dev] [-type manifest|event|schedule] <file|url>
   radio2 discover [-dev] <homepage-or-stream-url>
+  radio2 version
 
 exit codes: 0 pass, 1 fail, 2 usage or network error
 `)
@@ -49,6 +65,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return validate(args[1:], stdout, stderr)
 	case "discover":
 		return discoverCmd(args[1:], stdout, stderr)
+	case "version", "-version", "--version":
+		fmt.Fprintln(stdout, versionString())
+		return exitPass
 	case "-h", "-help", "--help", "help":
 		usage(stdout)
 		return exitPass

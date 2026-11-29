@@ -1,0 +1,110 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test -count=1 ./...
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - {goos: linux, goarch: amd64}
+          - {goos: linux, goarch: arm64}
+          - {goos: darwin, goarch: amd64}
+          - {goos: darwin, goarch: arm64}
+          - {goos: windows, goarch: amd64}
+          - {goos: windows, goarch: arm64}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Build and archive
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "0"
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          exe=radio2
+          [ "$GOOS" = windows ] && exe=radio2.exe
+          name="radio2_${TAG}_${GOOS}_${GOARCH}"
+          mkdir -p "dist/$name"
+          go build -trimpath -ldflags "-s -w -X main.version=${TAG}" -o "dist/$name/$exe" ./cmd/radio2
+          cp LICENSE README.md "dist/$name/"
+          cd dist
+          if [ "$GOOS" = windows ]; then
+            (cd "$name" && zip -q "../$name.zip" *)
+          else
+            tar -czf "$name.tar.gz" -C "$name" .
+          fi
+          rm -rf "$name"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: archive-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          pattern: archive-*
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum radio2_* > SHA256SUMS
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            dist/radio2_*
+            dist/SHA256SUMS
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          awk -v h="## ${TAG}" '$0==h{f=1;next} /^## /{f=0} f' CHANGES-FROM-DRAFT.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "Release ${TAG}. See CHANGES-FROM-DRAFT.md for details." > notes.md
+          fi
+          {
+            printf '\n## Install\n\n'
+            printf '```\ngo install github.com/Tend-Stack/radio2/cmd/radio2@%s\n```\n\n' "$TAG"
+            printf 'Or download an archive below, check it against `SHA256SUMS` (`sha256sum -c SHA256SUMS --ignore-missing`) and verify its provenance with `gh attestation verify <archive> --repo Tend-Stack/radio2`.\n'
+          } >> notes.md
+          pre=""
+          case "$TAG" in *-*) pre="--prerelease" ;; esac
+          gh release create "$TAG" dist/radio2_* dist/SHA256SUMS \
+            --title "Radio 2.0 ${TAG#v}" --notes-file notes.md --verify-tag $pre

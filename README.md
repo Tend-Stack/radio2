@@ -7,6 +7,14 @@
   </a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/Tend-Stack/radio2/actions/workflows/ci.yml"><img src="https://github.com/Tend-Stack/radio2/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://pkg.go.dev/github.com/Tend-Stack/radio2"><img src="https://pkg.go.dev/badge/github.com/Tend-Stack/radio2.svg" alt="Go Reference"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/Tend-Stack/radio2"><img src="https://api.securityscorecards.dev/projects/github.com/Tend-Stack/radio2/badge" alt="OpenSSF Scorecard"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="https://github.com/Tend-Stack/radio2/releases"><img src="https://img.shields.io/github/v/release/Tend-Stack/radio2?include_prereleases" alt="Latest release"></a>
+</p>
+
 # Radio 2.0 station manifest (working draft 0.2)
 
 Radio 2.0 lives at [radio2.org](https://radio2.org).
@@ -53,6 +61,16 @@ A Go library and command line tool live at the root of this repository (module `
 | [`discover`](discover/) | Finds a manifest from a homepage (HTML link, then the well-known address) or a stream URL (HTTP `Link` header, never reading the stream body; `icy-url` as a fallback), applies the section 4 verification rule, and enforces the section 10.2 limits (10 s, 256 KiB, 5 redirects, no downgrade to `http`, development addresses refused unless configured). |
 | [`cmd/radio2`](cmd/radio2/) | `radio2 validate <file\|url>` and `radio2 discover <homepage-or-stream-url>`. Exit codes: 0 pass, 1 fail, 2 usage or network error. |
 | [`schema`](schema/) | The JSON Schemas, embedded with `go:embed`. |
+
+### Install
+
+```sh
+go install github.com/Tend-Stack/radio2/cmd/radio2@latest
+radio2 version
+# radio2 v0.2.4-draft (spec 0.2)
+```
+
+Or download a prebuilt binary for Linux, macOS or Windows from [Releases](https://github.com/Tend-Stack/radio2/releases). Each release lists `SHA256SUMS` and carries build provenance; verify an archive with `gh attestation verify <archive> --repo Tend-Stack/radio2`.
 
 Conformance: all examples must pass and every file in [`testdata/invalid/`](testdata/invalid/) must fail for the reason in its name; discovery is tested against local `httptest` servers. Run `go test -race ./...`.
 

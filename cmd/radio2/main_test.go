@@ -82,3 +82,21 @@ func TestDiscoverExitCodes(t *testing.T) {
 		t.Errorf("%d %s", c, out)
 	}
 }
+
+func TestVersion(t *testing.T) {
+	for _, a := range []string{"version", "-version", "--version"} {
+		c, out, _ := runCmd(a)
+		if c != 0 || !strings.HasPrefix(out, "radio2 ") || !strings.Contains(out, "(spec 0.2)") {
+			t.Errorf("%s: %d %q", a, c, out)
+		}
+	}
+	old := version
+	defer func() { version = old }()
+	version = "v1.2.3"
+	if _, out, _ := runCmd("version"); out != "radio2 v1.2.3 (spec 0.2)\n" {
+		t.Errorf("got %q", out)
+	}
+	if _, out, _ := runCmd("help"); !strings.Contains(out, "radio2 version") {
+		t.Errorf("help lacks version: %q", out)
+	}
+}
