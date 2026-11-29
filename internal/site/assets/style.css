@@ -7,6 +7,7 @@
   --soft: #f1f3f4;
   --link: #0b57b0;
   --accent: #0b57b0;
+  --brand: #c4471a;
   --warn-bg: #fff4d6;
   --warn-fg: #5b4300;
   --k: #0b57b0; --s: #1a7f37; --n: #9a4d00; --l: #8250df;
@@ -16,7 +17,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #14171a; --fg: #e6e8ea; --muted: #a2aab3; --line: #2c3238; --soft: #1c2025;
-    --link: #7ab7ff; --accent: #7ab7ff; --warn-bg: #3a2f10; --warn-fg: #f3d98b;
+    --link: #7ab7ff; --accent: #7ab7ff; --brand: #f08a5d; --warn-bg: #3a2f10; --warn-fg: #f3d98b;
     --k: #7ab7ff; --s: #7ee0a0; --n: #ffb870; --l: #c9a7ff;
   }
 }
@@ -33,6 +34,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .site-header { border-block-end: 1px solid var(--line); background: var(--bg); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding: 0.75rem 1.25rem; max-inline-size: 76rem; margin-inline: auto; }
 .wordmark { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em; color: var(--fg); text-decoration: none; }
+.wordmark { display: inline-flex; align-items: center; gap: 0.45em; }
+.wordmark .mark { inline-size: 1.6em; block-size: 1.6em; color: var(--brand); flex: none; }
 .site-header nav ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; list-style: none; margin: 0; padding: 0; }
 .site-header nav a { color: var(--fg); text-decoration: none; padding-block: 0.25rem; border-block-end: 2px solid transparent; }
 .site-header nav a:hover { border-block-end-color: var(--line); }

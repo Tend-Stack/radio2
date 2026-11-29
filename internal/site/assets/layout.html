@@ -8,7 +8,18 @@
 <meta name="referrer" content="no-referrer">
 <title>{{if .Home}}Radio 2.0: an open manifest for internet radio{{else}}{{.Title}} | Radio 2.0{{end}}</title>
 {{with .Description}}<meta name="description" content="{{.}}">{{end}}
-<link rel="icon" href="data:,">
+<link rel="icon" href="{{.Root}}assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="{{.Root}}assets/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{{.Root}}assets/apple-touch-icon.png">
+<meta name="theme-color" content="#c4471a">
+<meta property="og:site_name" content="Radio 2.0">
+<meta property="og:title" content="{{if .Home}}Radio 2.0: an open manifest for internet radio{{else}}{{.Title}} | Radio 2.0{{end}}">
+{{with .Description}}<meta property="og:description" content="{{.}}">{{end}}
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://radio2.org/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="{{.Root}}assets/style.css">
 <script src="{{.Root}}assets/copy.js" defer></script>
 </head>
@@ -16,7 +27,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
 <div class="bar">
-<a class="wordmark" href="{{.Root}}">Radio 2.0</a>
+<a class="wordmark" href="{{.Root}}"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 30a10 10 0 1 1 18 6L22 54h22" stroke-width="7"/><path d="M17.3 21.5A17 17 0 0 1 46.7 21.5" stroke-width="4.5" opacity=".65"/><path d="M11.2 18A24 24 0 0 1 52.8 18" stroke-width="4" opacity=".35"/></svg>Radio 2.0</a>
 <nav aria-label="Main">
 <ul>
 {{$nav := .Nav}}{{$root := .Root}}{{range nav}}<li><a href="{{$root}}{{.Path}}"{{if eq .Key $nav}} aria-current="page"{{end}}>{{.Label}}</a></li>
