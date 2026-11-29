@@ -41,6 +41,7 @@ type Page struct {
 	Body               template.HTML
 	TOC                []TOCItem
 	Home               bool
+	Wide               bool // use the full content width
 }
 
 // Schema describes one published JSON Schema file.
@@ -65,6 +66,7 @@ var nav = []navEntry{
 	{"changes", "Changes", "changes/"},
 	{"contributing", "Contributing", "contributing/"},
 	{"faq", "FAQ", "faq/"},
+	{"brand", "Brand", "brand/"},
 }
 
 type builder struct {
@@ -100,7 +102,7 @@ func Build(opt Options) (int, error) {
 			return 0, err
 		}
 	}
-	steps := []func() error{b.contentPages, b.specPage, b.changesPage, b.appendixPages, b.schemaPages, b.examplePages}
+	steps := []func() error{b.contentPages, b.specPage, b.changesPage, b.appendixPages, b.schemaPages, b.examplePages, b.brandPage}
 	for _, s := range steps {
 		if err := s(); err != nil {
 			return 0, err
