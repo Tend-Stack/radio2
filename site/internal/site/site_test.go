@@ -21,7 +21,7 @@ const contentDir = "../../content"
 var basePages = []string{
 	"index.html", "specification/index.html", "schemas/index.html", "examples/index.html",
 	"changes/index.html", "contributing/index.html", "publishers/index.html", "players/index.html", "faq/index.html",
-	"create/index.html",
+	"create/index.html", "blog/index.html", "blog/one-repository/index.html", "blog/feed.xml",
 }
 
 func buildInto(t *testing.T, spec string) string {

@@ -269,3 +269,12 @@ details.card[open] > summary::before { transform: rotate(45deg); }
 .id-result.warn { border-color: #e0b44c; background: var(--warn-bg); color: var(--warn-fg); }
 .id-result.bad { border-color: #e9a9a3; background: #fdecea; color: #8c1d18; }
 @media (prefers-color-scheme: dark) { .id-result.ok { background: #16301f; border-color: #2c6a42; color: #8fe0aa; } .id-result.bad { background: #3a1b19; border-color: #7a3a35; color: #ffb4ab; } }
+
+/* ---------- blog ---------- */
+.byline { color: var(--muted); font-size: 0.95rem; margin-block: 0.25rem 1rem; }
+.post-list { list-style: none; padding: 0; margin-block: 1rem; }
+.post-list li { padding-block: 1rem; border-block-end: 1px solid var(--line); }
+.post-list li > a { font-size: 1.2rem; font-weight: 600; }
+.post-list .byline { margin-block: 0.2rem 0.4rem; }
+.post-list p { margin-block: 0.2rem; }
+.blog-back { margin-block-start: 2rem; }

@@ -14,6 +14,9 @@ import (
 	"strings"
 )
 
+// DefaultBaseURL is the public address of the site.
+const DefaultBaseURL = "https://radio2.org"
+
 // SchemaVersion is the folder under schema/ the schemas are published in.
 const SchemaVersion = "v0.2"
 
@@ -25,6 +28,7 @@ type Options struct {
 	SpecDir    string
 	ContentDir string
 	OutDir     string
+	BaseURL    string // absolute site URL for the Atom feed; DefaultBaseURL if empty
 }
 
 // TOCItem is one entry of a page's table of contents.
@@ -69,6 +73,7 @@ var nav = []navEntry{
 	{"changes", "Changes", "changes/"},
 	{"contributing", "Contributing", "contributing/"},
 	{"faq", "FAQ", "faq/"},
+	{"blog", "Blog", "blog/"},
 	{"brand", "Brand", "brand/"},
 }
 
@@ -105,7 +110,7 @@ func Build(opt Options) (int, error) {
 			return 0, err
 		}
 	}
-	steps := []func() error{b.contentPages, b.specPage, b.changesPage, b.appendixPages, b.schemaPages, b.examplePages, b.brandPage, b.createPage, b.wasmAssets}
+	steps := []func() error{b.contentPages, b.blogPages, b.specPage, b.changesPage, b.appendixPages, b.schemaPages, b.examplePages, b.brandPage, b.createPage, b.wasmAssets}
 	for _, s := range steps {
 		if err := s(); err != nil {
 			return 0, err

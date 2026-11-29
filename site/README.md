@@ -14,11 +14,28 @@ go run ./cmd/build -out public
 
 Then open `public/index.html` in a browser, or serve it: `python3 -m http.server -d public`.
 
-Flags: `-spec` (default `..`, any folder with `SPECIFICATION.md`), `-content` (default `content`), `-out` (default `public`, emptied on each build).
+Flags: `-spec` (default `..`, any folder with `SPECIFICATION.md`), `-content` (default `content`), `-out` (default `public`, emptied on each build), `-base-url` (default `https://radio2.org`, used for absolute URLs in the blog feed).
+
+## Writing a blog post
+
+Add a Markdown file to `content/blog/`. The file name without `.md` is the slug, so `content/blog/my-post.md` is published at `/blog/my-post/`. Front matter:
+
+```
+---
+title: A short title
+date: 2026-11-29
+description: One sentence, used for the page description, the blog index and the feed.
+author: Optional name
+draft: true
+---
+```
+
+`title` and `date` (`YYYY-MM-DD`) are required; the build fails with an error naming the file if either is missing or the date is invalid. `description`, `author` and `draft` are optional. A post with `draft: true` is not built, listed or put in the feed; remove the line to publish. The blog index at `/blog/` lists posts newest first, and the Atom feed is at `/blog/feed.xml` (newest 20 posts). Links such as `/faq/` work like they do in other pages.
 
 ## What is read
 
 - `content/*.md`: the site's own pages (front matter: `title`, `description`).
+- `content/blog/*.md`: blog posts (front matter above), built into `blog/<slug>/`, the index `blog/` and `blog/feed.xml`.
 - `<spec>/SPECIFICATION.md`, `CHANGES-FROM-DRAFT.md`, `appendix/*.md`: rendered with a table of contents and heading anchors.
 - `<spec>/schema/*.schema.json`: copied to `public/schema/v0.2/`, so the `$id` URLs resolve once the domain is live.
 - `<spec>/examples/**/*.json`: highlighted at build time and copied to `public/examples/files/`.
