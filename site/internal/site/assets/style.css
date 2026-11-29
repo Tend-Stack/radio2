@@ -278,3 +278,4 @@ details.card[open] > summary::before { transform: rotate(45deg); }
 .post-list .byline { margin-block: 0.2rem 0.4rem; }
 .post-list p { margin-block: 0.2rem; }
 .blog-back { margin-block-start: 2rem; }
+main img { max-inline-size: 100%; block-size: auto; }
