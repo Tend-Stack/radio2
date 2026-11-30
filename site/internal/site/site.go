@@ -138,7 +138,7 @@ func Build(opt Options) (int, error) {
 	if b.tmpl, err = template.New("layout").Funcs(funcs).Parse(string(layout)); err != nil {
 		return 0, err
 	}
-	for _, f := range []string{"style.css", "copy.js", "nav.js", "icon.svg", "icon-32.png", "icon-512.png", "apple-touch-icon.png", "og.png", "create.js"} {
+	for _, f := range []string{"style.css", "copy.js", "nav.js", "theme.js", "icon.svg", "icon-32.png", "icon-512.png", "apple-touch-icon.png", "og.png", "create.js"} {
 		data, _ := assets.ReadFile("assets/" + f)
 		if err := os.WriteFile(filepath.Join(opt.OutDir, "assets", f), data, 0o644); err != nil {
 			return 0, err

@@ -39,4 +39,36 @@
     if (mq.addEventListener) mq.addEventListener('change', onChange);
     else if (mq.addListener) mq.addListener(onChange);
   }
+
+  var themeBtn = document.querySelector('.theme-toggle');
+  if (themeBtn) {
+    var KEY = 'radio2-theme';
+    var root = document.documentElement;
+    var dark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    var system = function () { return dark && dark.matches ? 'dark' : 'light'; };
+    var effective = function () {
+      var t = root.dataset.theme;
+      return t === 'light' || t === 'dark' ? t : system();
+    };
+    var label = function () {
+      themeBtn.setAttribute('aria-label', 'Switch to ' + (effective() === 'dark' ? 'light' : 'dark') + ' theme');
+    };
+    themeBtn.addEventListener('click', function () {
+      var next = effective() === 'dark' ? 'light' : 'dark';
+      var follow = next === system();
+      try {
+        if (follow) localStorage.removeItem(KEY);
+        else localStorage.setItem(KEY, next);
+      } catch (e) {}
+      if (follow) delete root.dataset.theme;
+      else root.dataset.theme = next;
+      label();
+    });
+    if (dark) {
+      if (dark.addEventListener) dark.addEventListener('change', label);
+      else if (dark.addListener) dark.addListener(label);
+    }
+    label();
+    themeBtn.hidden = false;
+  }
 })();
