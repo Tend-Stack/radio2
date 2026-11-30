@@ -52,7 +52,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 .bar { display: flex; align-items: center; gap: 0.5rem 1rem; min-block-size: 4rem; padding: 0 1.25rem; max-inline-size: 76rem; margin-inline: auto; }
 .wordmark { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em; color: var(--fg); text-decoration: none; }
-.wordmark { display: inline-flex; align-items: center; gap: 0.45em; }
+.wordmark { display: inline-flex; align-items: center; gap: 0.45em; white-space: nowrap; }
 .wordmark .mark { inline-size: 1.6em; block-size: 1.6em; color: var(--brand); flex: none; }
 .draft-pill { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 999px; background: var(--warn-bg); color: var(--warn-fg); font-size: 0.75rem; font-weight: 600; line-height: 1.5; text-decoration: none; white-space: nowrap; }
 .draft-pill:hover { text-decoration: underline; }
@@ -110,7 +110,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 @media (max-width: 61.999rem) { .bar-end > .button { display: none; } }
 @media (min-width: 56rem) { .nav-mobile { display: none; } }
-@media (max-width: 30rem) { .draft-pill { font-size: 0.7rem; padding-inline: 0.45rem; } .wordmark { font-size: 1.1rem; } }
+@media (max-width: 30rem) { .draft-pill { font-size: 0.7rem; padding-inline: 0.45rem; } .wordmark { font-size: 1.1rem; } .bar { gap: 0.5rem; } .bar-end { gap: 0; } }
+@media (max-width: 22rem) { .draft-pill { display: none; } }
 
 .layout { max-inline-size: 76rem; margin-inline: auto; padding: 1.5rem 1.25rem 3rem; }
 .prose { max-inline-size: 70ch; min-inline-size: 0; }
