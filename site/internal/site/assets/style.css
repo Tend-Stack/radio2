@@ -110,8 +110,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 @media (max-width: 61.999rem) { .bar-end > .button { display: none; } }
 @media (min-width: 56rem) { .nav-mobile { display: none; } }
-@media (max-width: 30rem) { .draft-pill { font-size: 0.7rem; padding-inline: 0.45rem; } .wordmark { font-size: 1.1rem; } .bar { gap: 0.5rem; } .bar-end { gap: 0; } }
-@media (max-width: 22rem) { .draft-pill { display: none; } }
+@media (max-width: 30rem) { .draft-pill { font-size: 0.7rem; padding-inline: 0.45rem; } .wordmark { font-size: 1.1rem; } .bar { gap: 0.5rem; } .bar-end { gap: 0; }
+  .site-header .wm-text { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .site-header .wordmark .mark { inline-size: 2.25rem; block-size: 2.25rem; } }
 
 .layout { max-inline-size: 76rem; margin-inline: auto; padding: 1.5rem 1.25rem 3rem; }
 .prose { max-inline-size: 70ch; min-inline-size: 0; }
