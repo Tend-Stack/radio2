@@ -62,20 +62,49 @@ type Example struct {
 	HTML           template.HTML
 }
 
-type navEntry struct{ Key, Label, Path string }
+const repoURL = "https://github.com/Tend-Stack/radio2"
 
-var nav = []navEntry{
-	{"specification", "Specification", "specification/"},
-	{"schemas", "Schemas", "schemas/"},
-	{"examples", "Examples", "examples/"},
-	{"create", "Create", "create/"},
-	{"publishers", "For publishers", "publishers/"},
-	{"players", "For players", "players/"},
-	{"changes", "Changes", "changes/"},
-	{"contributing", "Contributing", "contributing/"},
-	{"faq", "FAQ", "faq/"},
-	{"blog", "Blog", "blog/"},
-	{"brand", "Brand", "brand/"},
+// navLink is one menu entry. Path is relative to the site root, or an
+// absolute https URL when External is set.
+type navLink struct {
+	Key, Label, Path, Desc string
+	External               bool
+}
+
+type navGroup struct {
+	Key, Label string
+	Links      []navLink
+}
+
+// Has reports whether the group contains the page with the given nav key.
+func (g navGroup) Has(key string) bool {
+	for _, l := range g.Links {
+		if l.Key == key {
+			return true
+		}
+	}
+	return false
+}
+
+var navGroups = []navGroup{
+	{"standard", "Standard", []navLink{
+		{Key: "specification", Label: "Specification", Path: "specification/", Desc: "The full standard, section by section"},
+		{Key: "schemas", Label: "Schemas", Path: "schemas/", Desc: "JSON Schemas for every document"},
+		{Key: "examples", Label: "Examples", Path: "examples/", Desc: "Valid manifests, events and a schedule"},
+		{Key: "changes", Label: "Changes", Path: "changes/", Desc: "What changed between drafts"},
+	}},
+	{"guides", "Guides", []navLink{
+		{Key: "publishers", Label: "For publishers", Path: "publishers/", Desc: "Publish a manifest for your station"},
+		{Key: "players", Label: "For players", Path: "players/", Desc: "Read manifests in a player or directory"},
+		{Key: "create", Label: "Create a manifest", Path: "create/", Desc: "Build one in your browser, no JSON by hand"},
+		{Key: "faq", Label: "FAQ", Path: "faq/", Desc: "Short answers to common questions"},
+	}},
+	{"community", "Community", []navLink{
+		{Key: "contributing", Label: "Contributing", Path: "contributing/", Desc: "Propose changes and help shape the draft"},
+		{Key: "discussions", Label: "Discussions", Path: repoURL + "/discussions", Desc: "Ask questions, share ideas", External: true},
+		{Key: "wiki", Label: "Wiki", Path: repoURL + "/wiki", Desc: "Explainers, implementations, stations", External: true},
+		{Key: "brand", Label: "Brand", Path: "brand/", Desc: "Logos and badges for stations and apps"},
+	}},
 }
 
 type builder struct {
@@ -102,11 +131,14 @@ func Build(opt Options) (int, error) {
 		return 0, err
 	}
 	b := &builder{opt: opt}
-	funcs := template.FuncMap{"nav": func() []navEntry { return nav }}
+	funcs := template.FuncMap{
+		"navGroups": func() []navGroup { return navGroups },
+		"repo":      func() string { return repoURL },
+	}
 	if b.tmpl, err = template.New("layout").Funcs(funcs).Parse(string(layout)); err != nil {
 		return 0, err
 	}
-	for _, f := range []string{"style.css", "copy.js", "icon.svg", "icon-32.png", "icon-512.png", "apple-touch-icon.png", "og.png", "create.js"} {
+	for _, f := range []string{"style.css", "copy.js", "nav.js", "icon.svg", "icon-32.png", "icon-512.png", "apple-touch-icon.png", "og.png", "create.js"} {
 		data, _ := assets.ReadFile("assets/" + f)
 		if err := os.WriteFile(filepath.Join(opt.OutDir, "assets", f), data, 0o644); err != nil {
 			return 0, err

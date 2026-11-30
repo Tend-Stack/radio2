@@ -24,21 +24,48 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/atom+xml" title="Radio 2.0 blog" href="{{.Root}}blog/feed.xml">
 <link rel="stylesheet" href="{{.Root}}assets/style.css">
+<script src="{{.Root}}assets/nav.js" defer></script>
 {{if .Create}}<script src="{{.Root}}assets/wasm_exec.js" defer></script>
 <script src="{{.Root}}assets/create.js" defer></script>{{else}}<script src="{{.Root}}assets/copy.js" defer></script>{{end}}
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
 <div class="bar">
 <a class="wordmark" href="{{.Root}}"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 30a10 10 0 1 1 18 6L22 54h22" stroke-width="7"/><path class="wa" d="M17.3 21.5A17 17 0 0 1 46.7 21.5" stroke-width="4.5" opacity=".65"/><path class="wb" d="M11.2 18A24 24 0 0 1 52.8 18" stroke-width="4" opacity=".35"/></svg>Radio 2.0</a>
-<nav aria-label="Main">
+<a class="draft-pill" href="{{.Root}}changes/" title="v0.2.4 draft, request for comments. Not a finished standard.">Draft 0.2.4<span class="sr-only">: v0.2.4 draft, request for comments. Not a finished standard.</span></a>
+{{$nav := .Nav}}{{$root := .Root}}<nav class="nav-desktop" aria-label="Main">
 <ul>
-{{$nav := .Nav}}{{$root := .Root}}{{range nav}}<li><a href="{{$root}}{{.Path}}"{{if eq .Key $nav}} aria-current="page"{{end}}>{{.Label}}</a></li>
-{{end}}</ul>
+{{range navGroups}}<li><details class="menu-group"><summary{{if .Has $nav}} class="current"{{end}}>{{.Label}}</summary>
+<div class="menu-panel">
+{{range .Links}}<a href="{{if .External}}{{.Path}}{{else}}{{$root}}{{.Path}}{{end}}"{{if eq .Key $nav}} aria-current="page"{{end}}{{if .External}} rel="noopener"{{end}}><span class="mi-label">{{.Label}}{{if .External}} <span aria-hidden="true">↗</span><span class="sr-only">(opens on GitHub)</span>{{end}}</span><span class="mi-desc">{{.Desc}}</span></a>
+{{end}}</div>
+</details></li>
+{{end}}<li><a class="top-link{{if eq $nav "blog"}} current{{end}}" href="{{$root}}blog/"{{if eq $nav "blog"}} aria-current="page"{{end}}>Blog</a></li>
+</ul>
 </nav>
+<div class="bar-end">
+<a class="button compact" href="{{$root}}create/">Create a manifest</a>
+<a class="icon-link" href="{{repo}}" aria-label="Radio 2.0 on GitHub" title="Source on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true" focusable="false" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<details class="nav-toggle">
+<summary><span class="sr-only">Menu</span><span class="bars" aria-hidden="true"></span></summary>
+<nav class="nav-mobile" aria-label="Main">
+{{range navGroups}}<section>
+<h2>{{.Label}}</h2>
+<ul>
+{{range .Links}}<li><a href="{{if .External}}{{.Path}}{{else}}{{$root}}{{.Path}}{{end}}"{{if eq .Key $nav}} aria-current="page"{{end}}{{if .External}} rel="noopener"{{end}}>{{.Label}}{{if .External}} <span aria-hidden="true">↗</span><span class="sr-only">(opens on GitHub)</span>{{end}}</a></li>
+{{end}}</ul>
+</section>
+{{end}}<section>
+<ul>
+<li><a href="{{$root}}blog/"{{if eq $nav "blog"}} aria-current="page"{{end}}>Blog</a></li>
+</ul>
+<a class="button" href="{{$root}}create/">Create a manifest</a>
+</section>
+</nav>
+</details>
 </div>
-<p class="status">v0.2.4 draft, request for comments. Not a finished standard.</p>
+</div>
 </header>
 <div class="layout{{if .TOC}} has-toc{{end}}{{if .Create}} wide{{end}}">
 {{if .TOC}}<nav class="toc" aria-label="Table of contents">
@@ -54,8 +81,37 @@
 </main>
 </div>
 <footer class="site-footer">
-<p>Radio 2.0 is an open, publisher-hosted manifest for internet radio stations. Specification and site are MIT licensed.</p>
-<p>Copyright 2026 TEND STACK LLC and Radio 2.0 contributors.</p>
+<div class="foot-grid">
+<div class="foot-brand">
+<a class="wordmark" href="{{.Root}}"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 30a10 10 0 1 1 18 6L22 54h22" stroke-width="7"/><path class="wa" d="M17.3 21.5A17 17 0 0 1 46.7 21.5" stroke-width="4.5" opacity=".65"/><path class="wb" d="M11.2 18A24 24 0 0 1 52.8 18" stroke-width="4" opacity=".35"/></svg>Radio 2.0</a>
+<p>An open, publisher-hosted manifest for internet radio stations.</p>
+<p class="foot-icons">
+<a href="{{repo}}" aria-label="Radio 2.0 on GitHub" title="Source on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true" focusable="false" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<a href="{{.Root}}blog/feed.xml" aria-label="Blog feed (Atom)" title="Blog feed (Atom)"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg></a>
+<a href="{{repo}}/discussions" aria-label="Discussions on GitHub" title="Discussions"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></a>
+</p>
+</div>
+{{range navGroups}}<nav class="foot-col" aria-label="{{.Label}}">
+<h2>{{.Label}}</h2>
+<ul>
+{{range .Links}}<li><a href="{{if .External}}{{.Path}}{{else}}{{$root}}{{.Path}}{{end}}"{{if .External}} rel="noopener"{{end}}>{{.Label}}</a></li>
+{{end}}</ul>
+</nav>
+{{end}}<nav class="foot-col" aria-label="Project">
+<h2>Project</h2>
+<ul>
+<li><a href="{{repo}}" rel="noopener">Source code</a></li>
+<li><a href="{{repo}}/releases" rel="noopener">Releases</a></li>
+<li><a href="{{repo}}/security/policy" rel="noopener">Report a vulnerability</a></li>
+<li><a href="{{repo}}/blob/main/CODE_OF_CONDUCT.md" rel="noopener">Code of conduct</a></li>
+<li><a href="{{repo}}/blob/main/LICENSE" rel="noopener">Licence (MIT)</a></li>
+</ul>
+</nav>
+</div>
+<div class="foot-bottom">
+<p>© 2026 TEND STACK LLC and Radio 2.0 contributors. Specification and site are MIT licensed.</p>
+<p>Working draft 0.2.4 · Not a finished standard · <a href="#top">Back to top</a></p>
+</div>
 </footer>
 </body>
 </html>
