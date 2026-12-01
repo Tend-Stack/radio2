@@ -19,7 +19,11 @@
 
 Radio 2.0 lives at [radio2.org](https://radio2.org).
 
-Radio 2.0 is a small open standard for live internet radio. A station publishes one JSON file, the **manifest**, that says who it is, how to hear it, where its live "now playing" events and schedule are, how to reach the studio and how listeners can support it. Players and directories find the manifest from a stream URL or a homepage, check that the station publishes it, and keep following the station by a permanent `guid` when its stream hosts, ports or formats change.
+**A small open standard for live internet radio that fixes a big problem.**
+
+Every radio app and directory keeps its own copy of every station, and plenty of those copies are wrong. When a station moves its stream, its listings break one at a time, and it has to ask each app to fix them. Meanwhile "now playing" is still a single line of text.
+
+Radio 2.0 flips that around. A station publishes one JSON file on its own website, the **manifest**, that says who it is, how to hear it, where its live "now playing" events and schedule are, how to reach the studio and how listeners can support it. Players and directories find the manifest from a stream URL or a homepage, check that the station publishes it, and keep following the station by a permanent `guid` when its stream hosts, ports or formats change. One copy, and the station owns it.
 
 It sits next to what radio already uses. ICY metadata and Icecast or SHOUTcast streams keep working unchanged; the manifest adds identity, richer metadata, timing and discovery.
 

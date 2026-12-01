@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<title>{{if .Home}}Radio 2.0: an open manifest for internet radio{{else}}{{.Title}} | Radio 2.0{{end}}</title>
+<title>{{if .Home}}Radio 2.0: a small open standard for live internet radio{{else}}{{.Title}} | Radio 2.0{{end}}</title>
 {{with .Canonical}}<link rel="canonical" href="{{.}}">
 {{end}}{{with .Description}}<meta name="description" content="{{.}}">{{end}}
 <link rel="icon" href="{{.Root}}assets/icon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="{{.Root}}assets/apple-touch-icon.png">
 <meta name="theme-color" content="#c4471a">
 <meta property="og:site_name" content="Radio 2.0">
-<meta property="og:title" content="{{if .Home}}Radio 2.0: an open manifest for internet radio{{else}}{{.Title}} | Radio 2.0{{end}}">
+<meta property="og:title" content="{{if .Home}}Radio 2.0: a small open standard for live internet radio{{else}}{{.Title}} | Radio 2.0{{end}}">
 {{with .Description}}<meta property="og:description" content="{{.}}">{{end}}
 {{with .Canonical}}<meta property="og:url" content="{{.}}">
 {{end}}<meta property="og:type" content="website">
@@ -86,7 +86,7 @@
 <div class="foot-grid">
 <div class="foot-brand">
 <a class="wordmark" href="{{.Root}}"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 30a10 10 0 1 1 18 6L22 54h22" stroke-width="7"/><path class="wa" d="M17.3 21.5A17 17 0 0 1 46.7 21.5" stroke-width="4.5" opacity=".65"/><path class="wb" d="M11.2 18A24 24 0 0 1 52.8 18" stroke-width="4" opacity=".35"/></svg>Radio 2.0</a>
-<p>An open, publisher-hosted manifest for internet radio stations.</p>
+<p>A small open standard for live internet radio that fixes a big problem.</p>
 <p class="foot-icons">
 <a href="{{repo}}" aria-label="Radio 2.0 on GitHub" title="Source on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true" focusable="false" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
 <a href="{{.Root}}blog/feed.xml" aria-label="Blog feed (Atom)" title="Blog feed (Atom)"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg></a>

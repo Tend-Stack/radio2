@@ -1,12 +1,14 @@
 ---
 title: Radio 2.0
-description: Radio 2.0 is an open, publisher-hosted manifest for internet radio stations. Draft specification v0.2.4, request for comments.
+description: A small open standard for live internet radio that fixes a big problem. Stations publish one file; every app reads it. Draft v0.2.4, request for comments.
 ---
 # Radio 2.0
 
-**An open, publisher-hosted manifest for internet radio stations.**
+**A small open standard for live internet radio that fixes a big problem.**
 
-A station publishes one JSON file on its own domain. It says who the station is, how to hear it, what is playing, and how to reach or support it. Players and directories read that file instead of each keeping their own copy of the station.
+Every radio app and directory keeps its own copy of every station, and plenty of those copies are wrong. When a station moves its stream, its listings break one at a time, and it has to ask each app to fix them. Meanwhile "now playing" is still a single line of text.
+
+Radio 2.0 flips that around. A station publishes one JSON file on its own website. It says who the station is, how to hear it, what is playing, and how to reach or support it. Players and directories read that file, so there is one copy, and the station owns it.
 
 The specification is at **v0.2.4 draft, request for comments**. It is not final, and nothing here should be read as a finished standard.
 
