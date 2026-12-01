@@ -23,9 +23,15 @@ Radio 2.0 lives at [radio2.org](https://radio2.org).
 
 Every radio app and directory keeps its own copy of every station, and plenty of those copies are wrong. When a station moves its stream, its listings break one at a time, and it has to ask each app to fix them. Meanwhile "now playing" is still a single line of text.
 
-Radio 2.0 flips that around. A station publishes one JSON file on its own website, the **manifest**, that says who it is, how to hear it, where its live "now playing" events and schedule are, how to reach the studio and how listeners can support it. Players and directories find the manifest from a stream URL or a homepage, check that the station publishes it, and keep following the station by a permanent `guid` when its stream hosts, ports or formats change. One copy, and the station owns it.
+Radio 2.0 flips that around. A station publishes a single JSON **manifest** on its own website that tells players and directories:
 
-It sits next to what radio already uses. ICY metadata and Icecast or SHOUTcast streams keep working unchanged; the manifest adds identity, richer metadata, timing and discovery.
+- Who the station is and how to tune in
+- Where to find live "now playing" events and schedules
+- How to reach the studio and support the station
+
+Players discover the manifest from a stream URL or homepage, verify that it belongs to the station, and follow it by a permanent `guid` even when stream hosts, ports or formats change. One copy, and the station owns it.
+
+It sits alongside existing infrastructure: ICY metadata and Icecast or SHOUTcast streams keep working unchanged, while the manifest adds identity, richer metadata, timing and discovery.
 
 ## Read it on the site
 
